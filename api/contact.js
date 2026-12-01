@@ -16,6 +16,10 @@ export default async function handler(req, res) {
 
   const firstName = name.split(' ')[0];
 
+  // ── Save the lead to Supabase (leads table, viewed in projects.buildark.dev) ──
+  // Saved first so the lead is never lost even if email delivery fails.
+  const leadId = await saveLead(req, { name, email, phone, company, message });
+
   const sharedHeader = `
     <div style="background:linear-gradient(135deg,#0D2B4E 0%,#1A4A72 100%);padding:28px 32px 24px;text-align:center;border-radius:12px 12px 0 0">
       <img src="https://buildark.dev/buildarklogo.png" alt="BuildArk"
@@ -129,7 +133,7 @@ export default async function handler(req, res) {
   `);
 
   try {
-    await fetch('https://api.resend.com/emails', {
+    const notify = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -139,6 +143,11 @@ export default async function handler(req, res) {
         html: notificationHtml,
       }),
     });
+    if (!notify.ok) {
+      console.error('Resend notification failed:', notify.status, await notify.text());
+      // The lead is already saved in Supabase, so don't fail the user's submission.
+      if (!leadId) throw new Error('notification failed and lead not saved');
+    }
 
     await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -155,5 +164,54 @@ export default async function handler(req, res) {
   } catch (err) {
     console.error('Resend error:', err);
     return res.status(500).json({ error: 'Failed to send message. Please try again.' });
+  }
+}
+
+// ── Persist the lead to Supabase via the REST API (no SDK dependency) ─────────
+// Requires SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY env vars on the Vercel project.
+// Returns the new row id, or null if saving failed or isn't configured.
+async function saveLead(req, { name, email, phone, company, message }) {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) {
+    console.warn('Supabase not configured; lead not saved.');
+    return null;
+  }
+
+  const forwarded = req.headers['x-forwarded-for'];
+  const ip = typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : null;
+
+  const row = {
+    name,
+    email,
+    phone: phone || null,
+    company: company || null,
+    message,
+    source: 'buildark.dev contact form',
+    page_url: req.headers.referer || null,
+    user_agent: req.headers['user-agent'] || null,
+    ip_address: ip,
+  };
+
+  try {
+    const r = await fetch(`${url}/rest/v1/leads`, {
+      method: 'POST',
+      headers: {
+        'apikey': key,
+        'Authorization': `Bearer ${key}`,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation',
+      },
+      body: JSON.stringify(row),
+    });
+    if (!r.ok) {
+      console.error('Supabase insert failed:', r.status, await r.text());
+      return null;
+    }
+    const data = await r.json();
+    return data?.[0]?.id ?? null;
+  } catch (err) {
+    console.error('Supabase insert error:', err);
+    return null;
   }
 }

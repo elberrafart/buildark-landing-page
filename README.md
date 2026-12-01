@@ -2,7 +2,7 @@
 
 > *We build the tools that carry your business forward.*
 
-Live site: **[buildark-landing.vercel.app](https://buildark-landing.vercel.app)**
+Live site: **[buildark.dev](https://buildark.dev)**
 
 ---
 
