@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Accessibility Statement — BuildArk</title>
+  <meta name="description" content="BuildArk accessibility statement. Our commitment to WCAG 2.1 AA, what we have done, known limitations, and how to report a barrier." />
+  <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href="https://buildark.dev/accessibility" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #fff;
+      color: #0D2B4E;
+      line-height: 1.8;
+      padding: 3rem 1.5rem;
+    }
+    .container { max-width: 680px; margin: 0 auto; }
+    h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; }
+    h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.2rem; font-weight: 700; margin-top: 2.5rem; margin-bottom: 0.5rem; }
+    p, li { font-size: 0.95rem; color: #334155; margin-bottom: 1rem; }
+    ul { padding-left: 1.5rem; margin-bottom: 1rem; }
+    a { color: #00786F; text-decoration: underline; text-underline-offset: 2px; }
+    a:hover { text-decoration: underline; }
+    .back { display: inline-block; margin-bottom: 2rem; font-size: 0.9rem; font-weight: 500; }
+    :focus-visible { outline: 3px solid #008E84; outline-offset: 3px; }
+    .updated { font-size: 0.85rem; color: #4A6A89; margin-bottom: 2rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="/" class="back">&larr; Back to BuildArk</a>
+    <h1>Accessibility Statement</h1>
+    <p class="updated">Last updated: December 1, 2026</p>
+
+    <p>BuildArk wants everyone to be able to use buildark.dev, including people who use screen readers, keyboard navigation, magnification, voice control, or who have reduced-motion preferences. We work toward the <a href="https://www.w3.org/TR/WCAG21/" rel="noopener">Web Content Accessibility Guidelines (WCAG) 2.1</a> at level AA, the standard referenced by Ontario's <em>Accessibility for Ontarians with Disabilities Act</em> (AODA) and the <em>Accessible Canada Act</em>.</p>
+
+    <h2>What We Have Done</h2>
+    <ul>
+      <li>Every image has a text alternative, and decorative icons are hidden from assistive technology.</li>
+      <li>Text and interactive elements meet the WCAG AA contrast ratio of 4.5:1 against their backgrounds.</li>
+      <li>All navigation, FAQ toggles, and the contact form work with a keyboard alone, with a visible focus indicator and a "Skip to main content" link.</li>
+      <li>Form fields have visible labels, required fields are marked, errors are announced to screen readers, and the first field needing attention receives focus.</li>
+      <li>Buttons and links say what they do ("Send My Request", "Book a Call"), not just "Click here".</li>
+      <li>Headings and landmarks (navigation, main, footer) are structured so the page can be scanned by assistive technology.</li>
+      <li>Animations and scrolling effects are disabled when your device's "reduce motion" setting is on.</li>
+      <li>The site is usable on screens of any size and when zoomed to 200%.</li>
+    </ul>
+
+    <h2>Known Limitations</h2>
+    <ul>
+      <li>The decorative wave animation on the home page is drawn on a canvas. It conveys no information and is hidden from assistive technology, but it cannot be paused manually other than through your device's reduce-motion setting.</li>
+      <li>Our booking platform at bookings.buildark.dev uses a third-party scheduling service, and we cannot control every aspect of its accessibility. If it gives you trouble, email us and we will book the call for you.</li>
+    </ul>
+
+    <h2>Tell Us About a Barrier</h2>
+    <p>If any part of the Site is hard to use, or you need information in a different format, email <a href="mailto:raz@buildark.dev">raz@buildark.dev</a>. Please mention the page and, if you can, the assistive technology you were using. We aim to respond within five business days and to fix genuine barriers promptly.</p>
+
+    <h2>Accessibility in the Work We Deliver</h2>
+    <p>We apply the same standards to the websites and apps we build for clients. If accessibility compliance is a requirement for your project, tell us during the discovery call and we will scope it in.</p>
+  </div>
+</body>
+</html>

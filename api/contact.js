@@ -178,9 +178,7 @@ async function saveLead(req, { name, email, phone, company, message }) {
     return null;
   }
 
-  const forwarded = req.headers['x-forwarded-for'];
-  const ip = typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : null;
-
+  // Data minimization: only what's needed to follow up. No IP or browser fingerprint stored.
   const row = {
     name,
     email,
@@ -189,8 +187,6 @@ async function saveLead(req, { name, email, phone, company, message }) {
     message,
     source: 'buildark.dev contact form',
     page_url: req.headers.referer || null,
-    user_agent: req.headers['user-agent'] || null,
-    ip_address: ip,
   };
 
   try {

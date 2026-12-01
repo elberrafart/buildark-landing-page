@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Custom Web &amp; App Development for Small Businesses | BuildArk</title>
 
-  <meta name="description" content="Custom apps, websites, and internal tools for small businesses. Boutique, full-stack build — you own the code. Free scoping call in 48 hours." />
+  <meta name="description" content="Custom apps, websites, and internal tools for small businesses. Boutique, full-stack build — you own the code. Free scoping call, firm quote within 48 hours." />
   <meta name="keywords" content="custom web design small business, small business web developer, custom app development small business, internal tool development, replace spreadsheet with app, landing page design, boutique web development agency, small business workflow automation, BuildArk" />
   <meta name="robots" content="index, follow" />
   <meta name="author" content="BuildArk" />
@@ -41,6 +41,7 @@
     "image": "https://buildark.dev/buildarklogo.png",
     "description": "BuildArk is a boutique web development studio that builds custom websites, landing pages, and apps for small businesses. Hands-on, full-stack service from design to deployment.",
     "email": "raz@buildark.dev",
+    "address": { "@type": "PostalAddress", "addressRegion": "ON", "addressCountry": "CA" },
     "founder": {
       "@type": "Person",
       "name": "Raz",
@@ -49,7 +50,7 @@
     "slogan": "We build the tools that carry your business forward",
     "knowsAbout": ["Web Development", "App Development", "Next.js", "Supabase", "React", "Vercel", "Landing Page Design", "Custom Software", "App Store Products"],
     "sameAs": ["https://www.instagram.com/buildarksolutions/"],
-    "areaServed": "US",
+    "areaServed": ["CA", "US"],
     "serviceType": ["Web Design", "Landing Page Design", "Custom App Development", "Web Presence", "App Store Products"]
   }
   </script>
@@ -91,7 +92,7 @@
     "provider": { "@id": "https://buildark.dev/#organization" },
     "name": "Custom Apps & Internal Tools for Small Businesses",
     "description": "Custom apps and internal tools built to replace spreadsheets, SaaS sprawl, and manual workflows. Fully owned by the client — code, hosting, and accounts.",
-    "areaServed": "US",
+    "areaServed": ["CA", "US"],
     "url": "https://buildark.dev/#services"
   }
   </script>
@@ -103,7 +104,7 @@
     "provider": { "@id": "https://buildark.dev/#organization" },
     "name": "Small Business Websites That Convert",
     "description": "Custom-built small business websites and high-converting landing pages. Fast, mobile-first, SEO-ready — designed around how you sell.",
-    "areaServed": "US",
+    "areaServed": ["CA", "US"],
     "url": "https://buildark.dev/#services"
   }
   </script>
@@ -135,9 +136,10 @@
       --navy-mid:  #1A4A72;
       --teal:      #00AFA2;
       --teal-dk:   #008E84;
+      --teal-text: #00786F;   /* teal for text on light backgrounds, 5.4:1 */
       --light-blue:#B8D8EC;
       --text:      #0D2B4E;
-      --muted:     #5E7D9A;
+      --muted:     #4A6A89;   /* 5.1:1 on bg-alt, 5.6:1 on white (WCAG AA) */
       --border:    rgba(13, 43, 78, 0.10);
       --shadow:    0 2px 16px rgba(13, 43, 78, 0.08);
       --shadow-lg: 0 8px 32px rgba(13, 43, 78, 0.14);
@@ -222,24 +224,24 @@
       color: var(--teal) !important; border-color: var(--teal) !important;
     }
     #navbar.flooded .nav-cta:hover {
-      background: var(--teal) !important; color: #fff !important;
+      background: var(--teal) !important; color: var(--navy) !important;
     }
 
     .nav-book {
       padding: 0.45rem 1.2rem !important; border-radius: 50px !important;
-      background: transparent !important; color: var(--teal) !important;
-      border: 1.5px solid var(--teal) !important;
+      background: transparent !important; color: var(--teal-text) !important;
+      border: 1.5px solid var(--teal-text) !important;
       transition: background 0.2s, color 0.2s, box-shadow 0.2s !important;
     }
     .nav-book:hover {
-      background: var(--teal) !important; color: #fff !important;
+      background: var(--teal) !important; color: var(--navy) !important; border-color: var(--teal) !important;
       box-shadow: 0 0 20px rgba(0, 175, 162, 0.3) !important;
     }
     #navbar.flooded .nav-book {
       color: var(--teal) !important; border-color: var(--teal) !important;
     }
     #navbar.flooded .nav-book:hover {
-      background: var(--teal) !important; color: #fff !important;
+      background: var(--teal) !important; color: var(--navy) !important;
     }
 
     .nav-hamburger {
@@ -336,10 +338,10 @@
       box-shadow: 0 8px 28px rgba(13, 43, 78, 0.35);
     }
     .hero-stage.flooded .hero-cta {
-      background: var(--teal);
+      background: var(--teal); color: var(--navy);
     }
     .hero-stage.flooded .hero-cta:hover {
-      background: var(--teal-dk);
+      background: #00C4B5;
       box-shadow: 0 8px 28px rgba(0, 175, 162, 0.4);
     }
 
@@ -530,7 +532,33 @@
     .form-field input::placeholder,
     .form-field textarea::placeholder { color: rgba(17,24,39,0.25); }
     .form-field input:focus,
-    .form-field textarea:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(13,43,78,0.12); }
+    .form-field textarea:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(13,43,78,0.35); }
+    .form-field input[aria-invalid="true"],
+    .form-field textarea[aria-invalid="true"] { border-color: #B42318; }
+    .form-consent {
+      font-family: 'DM Sans', sans-serif; font-size: 0.78rem; color: var(--muted);
+      text-align: center; margin-top: 0.5rem; line-height: 1.6;
+    }
+    .form-consent a { color: var(--teal-text); text-decoration: underline; text-underline-offset: 2px; }
+
+    /* ── Accessibility helpers ── */
+    :focus-visible { outline: 3px solid var(--teal-dk); outline-offset: 3px; }
+    .form-field input:focus-visible,
+    .form-field textarea:focus-visible { outline: none; }
+    .skip-link {
+      position: absolute; left: 1rem; top: -100px; z-index: 2000;
+      background: var(--navy); color: #fff; padding: 0.75rem 1.25rem;
+      border-radius: 8px; font-family: 'DM Sans', sans-serif; font-weight: 600;
+      text-decoration: none; transition: top 0.15s;
+    }
+    .skip-link:focus { top: 1rem; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important; animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important; scroll-behavior: auto !important;
+      }
+      .animate-on-scroll { opacity: 1 !important; transform: none !important; }
+    }
     .form-field textarea { resize: vertical; min-height: 130px; }
 
     .form-submit {
@@ -575,10 +603,10 @@
       text-decoration: none; transition: background 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s;
     }
     .footer-cta-primary {
-      background: var(--teal); color: #fff; border: 1.5px solid var(--teal);
+      background: var(--teal); color: var(--navy); border: 1.5px solid var(--teal);
     }
     .footer-cta-primary:hover {
-      background: var(--teal-dk); border-color: var(--teal-dk);
+      background: #00C4B5; border-color: #00C4B5;
       transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,175,162,0.35);
     }
     .footer-cta-secondary {
@@ -668,6 +696,7 @@
   </style>
 </head>
 <body>
+<a href="#main" class="skip-link">Skip to main content</a>
 
 <!-- ══ NAV ══════════════════════════════════════════════════════ -->
 <nav id="navbar" aria-label="Main navigation">
@@ -695,14 +724,14 @@
   <a href="https://bookings.buildark.dev" id="m-book" class="cta-mobile">Book a Call</a>
 </div>
 
-<main>
+<main id="main">
 <!-- ══ HERO ══════════════════════════════════════════════════════ -->
 <section id="hero" aria-label="Hero">
   <div class="hero-stage" id="heroStage">
 
     <!-- Everything (ark + waves) drawn on this canvas -->
     <div class="wave-layer">
-      <canvas id="waveCanvas"></canvas>
+      <canvas id="waveCanvas" aria-hidden="true" role="presentation"></canvas>
     </div>
 
     <div class="hero-content">
@@ -842,7 +871,7 @@
       </div>
       <div class="faq-item animate-on-scroll" style="transition-delay:.48s">
         <button class="faq-question" aria-expanded="false">How do I get started?<span class="faq-icon" aria-hidden="true">+</span></button>
-        <div class="faq-answer" role="region"><div class="faq-answer-inner">Send us a message below or <a href="https://bookings.buildark.dev" style="color:var(--teal);font-weight:500">book a free discovery call</a>. Tell us what you're dealing with. We'll tell you honestly if we can help — and if we can't, we'll point you in the right direction.</div></div>
+        <div class="faq-answer" role="region"><div class="faq-answer-inner">Send us a message below or <a href="https://bookings.buildark.dev" style="color:var(--teal-text);font-weight:600">book a free discovery call</a>. Tell us what you're dealing with. We'll tell you honestly if we can help — and if we can't, we'll point you in the right direction.</div></div>
       </div>
     </div>
   </div>
@@ -866,7 +895,7 @@
       </div>
     </div>
     <div class="contact-right animate-on-scroll" style="transition-delay:.15s">
-      <p class="form-intro">Takes about two minutes. We reply within 24 hours with a scoping conversation — no pitch decks.</p>
+      <p class="form-intro">Takes about two minutes. We reply within one business day to set up a scoping conversation — no pitch decks.</p>
       <form class="contact-form" id="contactForm" novalidate>
         <div class="form-row">
           <div class="form-field">
@@ -895,6 +924,7 @@
         <div class="form-status" id="formStatus" role="alert"></div>
         <button type="submit" class="form-submit" id="formSubmit">Send My Request &rarr;</button>
         <p class="form-microcopy">Free discovery call · Honest quote in 48 hours · Your info stays with us.</p>
+        <p class="form-consent">By sending this, you agree to our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms</a>. We only use your details to reply to you — no marketing lists.</p>
       </form>
     </div>
   </div>
@@ -923,7 +953,7 @@
       <div class="footer-logo-wrap"><img src="buildarklogo.png" alt="BuildArk logo" width="28" height="28" /></div>
       <span class="footer-wordmark">BUILDARK</span>
     </a>
-    <span class="footer-copy">&copy; 2026 BuildArk. All rights reserved. · <a href="/privacy" style="color:var(--muted);text-decoration:underline;text-underline-offset:2px">Privacy</a> · <a href="/terms" style="color:var(--muted);text-decoration:underline;text-underline-offset:2px">Terms</a></span>
+    <span class="footer-copy">&copy; <span id="copyYear">2026</span> BuildArk · Ontario, Canada. All rights reserved. · <a href="/privacy" style="color:var(--muted);text-decoration:underline;text-underline-offset:2px">Privacy</a> · <a href="/terms" style="color:var(--muted);text-decoration:underline;text-underline-offset:2px">Terms</a> · <a href="/accessibility" style="color:var(--muted);text-decoration:underline;text-underline-offset:2px">Accessibility</a></span>
     <div class="footer-links">
       <a href="mailto:raz@buildark.dev" class="footer-link">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><polyline points="2,4 12,13 22,4"/></svg>
@@ -1232,6 +1262,7 @@
   document.querySelectorAll('.animate-on-scroll').forEach(el => observer.observe(el));
 
   /* ── Contact form ── */
+  document.getElementById('copyYear').textContent = new Date().getFullYear();
   const contactForm = document.getElementById('contactForm');
   const formSubmit  = document.getElementById('formSubmit');
   const formStatus  = document.getElementById('formStatus');
@@ -1249,6 +1280,20 @@
       company: document.getElementById('cf-company').value.trim(),
       message: document.getElementById('cf-message').value.trim(),
     };
+    const required = ['cf-name', 'cf-email', 'cf-message'];
+    required.forEach(id => document.getElementById(id).removeAttribute('aria-invalid'));
+    const missing = required.filter(id => !document.getElementById(id).value.trim());
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email);
+    if (missing.length || !emailOk) {
+      const bad = missing.length ? missing : ['cf-email'];
+      bad.forEach(id => document.getElementById(id).setAttribute('aria-invalid', 'true'));
+      formStatus.className = 'form-status error';
+      formStatus.textContent = missing.length ? 'Please fill in your name, email, and message.' : 'Please enter a valid email address.';
+      document.getElementById(bad[0]).focus();
+      formSubmit.disabled = false;
+      formSubmit.innerHTML = 'Send My Request &rarr;';
+      return;
+    }
     try {
       const res  = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const data = await res.json();
