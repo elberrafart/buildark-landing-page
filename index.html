@@ -41,17 +41,17 @@
     "image": "https://buildark.dev/buildarklogo.png",
     "description": "BuildArk is a boutique web development studio that builds custom websites, landing pages, and apps for small businesses. Hands-on, full-stack service from design to deployment.",
     "email": "raz@buildark.dev",
-    "address": { "@type": "PostalAddress", "addressRegion": "ON", "addressCountry": "CA" },
+    "address": { "@type": "PostalAddress", "addressLocality": "Los Angeles", "addressRegion": "CA", "addressCountry": "US" },
     "founder": {
       "@type": "Person",
       "name": "Raz",
       "email": "raz@buildark.dev"
     },
     "slogan": "We build the tools that carry your business forward",
-    "knowsAbout": ["Web Development", "App Development", "Next.js", "Supabase", "React", "Vercel", "Landing Page Design", "Custom Software", "App Store Products"],
+    "knowsAbout": ["Web Development", "App Development", "Next.js", "Supabase", "React", "Vercel", "Landing Page Design", "Custom Software", "Mobile Apps"],
     "sameAs": ["https://www.instagram.com/buildarksolutions/"],
-    "areaServed": ["CA", "US"],
-    "serviceType": ["Web Design", "Landing Page Design", "Custom App Development", "Web Presence", "App Store Products"]
+    "areaServed": "US",
+    "serviceType": ["Web Design", "Landing Page Design", "Custom App Development", "Web Presence", "Mobile App Development"]
   }
   </script>
   <script type="application/ld+json">
@@ -92,7 +92,7 @@
     "provider": { "@id": "https://buildark.dev/#organization" },
     "name": "Custom Apps & Internal Tools for Small Businesses",
     "description": "Custom apps and internal tools built to replace spreadsheets, SaaS sprawl, and manual workflows. Fully owned by the client — code, hosting, and accounts.",
-    "areaServed": ["CA", "US"],
+    "areaServed": "US",
     "url": "https://buildark.dev/#services"
   }
   </script>
@@ -104,7 +104,7 @@
     "provider": { "@id": "https://buildark.dev/#organization" },
     "name": "Small Business Websites That Convert",
     "description": "Custom-built small business websites and high-converting landing pages. Fast, mobile-first, SEO-ready — designed around how you sell.",
-    "areaServed": ["CA", "US"],
+    "areaServed": "US",
     "url": "https://buildark.dev/#services"
   }
   </script>
@@ -112,19 +112,21 @@
   {
     "@context": "https://schema.org",
     "@type": "Service",
-    "serviceType": "iOS & App Store Product Development",
+    "serviceType": "Mobile App Development",
     "provider": { "@id": "https://buildark.dev/#organization" },
-    "name": "App Store Products",
-    "description": "Native and cross-platform apps published to the App Store — the same craft and standards we apply to client work.",
+    "name": "Mobile Apps & Our Own Products",
+    "description": "Mobile apps for clients, plus our own products in development — built with the same craft and standards we apply to client work.",
     "areaServed": "Worldwide",
     "url": "https://buildark.dev/#services"
   }
   </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://bookings.buildark.dev" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* Self-hosted fonts (SIL Open Font License) — no third-party request on page load */
+    @font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 100 1000; font-display: swap; src: url('/fonts/dm-sans-latin.woff2') format('woff2'); }
+    @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('/fonts/plus-jakarta-sans-latin.woff2') format('woff2'); }
+  </style>
 
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -795,8 +797,8 @@
           <path d="M36 27 L42 36 L35 33" stroke="#3B82F6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M20 36 Q24 44 28 36" stroke="#00C9B1" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.55"/>
         </svg>
-        <h3>App Store Products</h3>
-        <p>We also build and ship our own apps to the App Store. Same craft, same standards. If it's not good enough for our name, it's not good enough for yours.</p>
+        <h3>Our Own Products</h3>
+        <p>We're also building our own apps, on the same stack we use for clients. Same craft, same standards. If it's not good enough for our name, it's not good enough for yours.</p>
       </div>
     </div>
   </div>
@@ -953,7 +955,7 @@
       <div class="footer-logo-wrap"><img src="buildarklogo.png" alt="BuildArk logo" width="28" height="28" /></div>
       <span class="footer-wordmark">BUILDARK</span>
     </a>
-    <span class="footer-copy">&copy; <span id="copyYear">2026</span> BuildArk · Ontario, Canada. All rights reserved. · <a href="/privacy" style="color:var(--muted);text-decoration:underline;text-underline-offset:2px">Privacy</a> · <a href="/terms" style="color:var(--muted);text-decoration:underline;text-underline-offset:2px">Terms</a> · <a href="/accessibility" style="color:var(--muted);text-decoration:underline;text-underline-offset:2px">Accessibility</a></span>
+    <span class="footer-copy">&copy; <span id="copyYear">2026</span> BuildArk · Los Angeles, CA. All rights reserved. · <a href="/privacy" style="color:var(--muted);text-decoration:underline;text-underline-offset:2px">Privacy</a> · <a href="/terms" style="color:var(--muted);text-decoration:underline;text-underline-offset:2px">Terms</a> · <a href="/accessibility" style="color:var(--muted);text-decoration:underline;text-underline-offset:2px">Accessibility</a></span>
     <div class="footer-links">
       <a href="mailto:raz@buildark.dev" class="footer-link">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><polyline points="2,4 12,13 22,4"/></svg>

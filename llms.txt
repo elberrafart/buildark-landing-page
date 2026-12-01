@@ -2,13 +2,13 @@
 
 > We build the tools that carry your business forward.
 
-BuildArk is a boutique web development studio founded by Raz. We build custom websites, apps, and App Store products for small businesses, startups, and growing companies.
+BuildArk is a boutique web development studio founded by Raz. Based in Los Angeles, California, we build custom websites, apps, and internal tools for small businesses, startups, and growing companies.
 
 ## Services
 
 - **Custom Apps**: Tailored applications built to fit your exact business workflow — scheduling systems, internal tools, dashboards, and more.
 - **Web Presence**: Landing pages and full websites designed to look credible, load fast, and convert first-time visitors into loyal customers.
-- **App Store Products**: Consumer apps published on the App Store, built with the same craft and care we bring to every client project.
+- **Own Products**: Apps of our own currently in development, built with the same craft and care we bring to every client project.
 
 ## Ideal Client
 
@@ -30,4 +30,8 @@ Small businesses and startups that:
 - Email: raz@buildark.dev
 - Instagram: @buildarksolutions
 - Website: https://buildark.dev
+- Location: Los Angeles, California, USA
+- Privacy: https://buildark.dev/privacy
+- Terms: https://buildark.dev/terms
+- Accessibility: https://buildark.dev/accessibility
 - Bookings: https://bookings.buildark.dev
