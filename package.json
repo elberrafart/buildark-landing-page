@@ -1,0 +1,9 @@
+{
+  "name": "buildark-landing",
+  "private": true,
+  "type": "module",
+  "description": "BuildArk marketing site: static pages + Vercel serverless functions",
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.1"
+  }
+}

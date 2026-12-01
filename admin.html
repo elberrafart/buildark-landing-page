@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Early Access Dashboard — BuildArk</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <style>
+    @font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 100 1000; font-display: swap; src: url('/fonts/dm-sans-latin.woff2') format('woff2'); }
+    @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('/fonts/plus-jakarta-sans-latin.woff2') format('woff2'); }
+    :root { --navy: #0D2B4E; --navy-mid: #1A4A72; --teal: #00AFA2; --teal-dk: #008E84; --teal-text: #00786F; --bg: #F5F8FC; --card: #fff; --text: #0D2B4E; --muted: #4A6A89; --border: #D6E2F0; --grid: #E6EDF5; --amber: #B45309; --error: #B42318; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; }
+    h1, h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; letter-spacing: -0.02em; }
+    :focus-visible { outline: 3px solid var(--teal-dk); outline-offset: 2px; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    header h1 { font-size: 1.35rem; }
+    header p { color: var(--muted); font-size: 0.85rem; }
+    .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .btn { font: inherit; font-weight: 600; font-size: 0.85rem; padding: 0.55rem 0.9rem; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; }
+    .btn:hover { border-color: var(--navy-mid); }
+    .btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn.primary:hover { background: var(--navy-mid); }
+
+    /* Login */
+    .login { max-width: 380px; margin: 12vh auto 0; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 2rem; }
+    .login h1 { font-size: 1.25rem; margin-bottom: 0.25rem; }
+    .login p { color: var(--muted); font-size: 0.88rem; margin-bottom: 1.25rem; }
+    .login label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 0.35rem; }
+    .login input { width: 100%; font: inherit; padding: 0.75rem 0.9rem; border: 1.5px solid var(--border); border-radius: 8px; margin-bottom: 0.9rem; }
+    .login input:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(13,43,78,0.25); }
+    .login .btn { width: 100%; justify-content: center; padding: 0.8rem; font-size: 0.95rem; }
+    .err { color: var(--error); font-size: 0.85rem; min-height: 1.3em; margin-top: 0.5rem; }
+
+    /* Stat tiles */
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.9rem; margin-bottom: 1.25rem; }
+    .tile { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.1rem; }
+    .tile .label { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .tile .value { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 2rem; font-weight: 800; line-height: 1.1; margin: 0.25rem 0 0.15rem; font-variant-numeric: tabular-nums; }
+    .tile .sub { font-size: 0.78rem; color: var(--muted); }
+    .tile.accent { border-left: 3px solid var(--teal); }
+
+    /* Chart */
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.25rem; margin-bottom: 1.25rem; }
+    .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .panel h2 { font-size: 1rem; }
+    .panel .hint { font-size: 0.78rem; color: var(--muted); }
+    .chart { position: relative; height: 200px; }
+    .chart svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .chart .grid line { stroke: var(--grid); stroke-width: 1; }
+    .chart .axis text { fill: var(--muted); font-size: 11px; font-family: inherit; }
+    .chart rect.bar { fill: var(--teal); }
+    .chart rect.bar.today { fill: var(--teal-dk); }
+    .chart rect.hit { fill: transparent; cursor: default; }
+    .chart rect.hit:hover + rect.bar, .chart g.col:hover rect.bar { fill: var(--navy-mid); }
+    .tooltip { position: absolute; pointer-events: none; background: var(--navy); color: #fff; font-size: 0.78rem; padding: 0.4rem 0.6rem; border-radius: 6px; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); opacity: 0; transition: opacity 0.1s; }
+    .tooltip strong { font-variant-numeric: tabular-nums; }
+
+    /* Table */
+    .filters { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .chip { font: inherit; font-size: 0.78rem; font-weight: 600; padding: 0.35rem 0.7rem; border-radius: 999px; border: 1px solid var(--border); background: #fff; cursor: pointer; color: var(--muted); }
+    .chip[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .tablewrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th { text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 0.6rem; border-bottom: 1px solid var(--grid); vertical-align: top; }
+    td.note { color: var(--muted); max-width: 320px; }
+    td.email a { color: var(--teal-text); }
+    .badge { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 999px; white-space: nowrap; }
+    .badge.signup { background: #EEF4FC; color: var(--navy-mid); }
+    .badge.preorder { background: #E6F7F5; color: var(--teal-text); }
+    .badge.when_can_i_buy { background: #FFF4E5; color: var(--amber); }
+    .empty { text-align: center; color: var(--muted); padding: 2rem; font-size: 0.9rem; }
+    .skeleton { height: 160px; border-radius: 12px; background: linear-gradient(90deg, #EEF2F7, #F7F9FC, #EEF2F7); background-size: 200% 100%; animation: sh 1.2s infinite; }
+    @keyframes sh { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+    @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="login" id="login" hidden>
+      <h1>BuildArk dashboard</h1>
+      <p>Early-access signups, slot reservations, and "when can I start?" asks.</p>
+      <form id="loginForm">
+        <label for="pw">Password</label>
+        <input type="password" id="pw" name="password" autocomplete="current-password" required />
+        <button type="submit" class="btn primary" id="loginBtn">Sign in</button>
+        <div class="err" id="loginErr" role="alert"></div>
+      </form>
+    </section>
+
+    <section id="dash" hidden>
+      <header>
+        <div>
+          <h1>Early access</h1>
+          <p id="updated">Loading…</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="/early-access" target="_blank" rel="noopener">View page ↗</a>
+          <button class="btn" id="refresh">Refresh</button>
+          <a class="btn" href="/api/admin/export">Export CSV</a>
+          <button class="btn" id="logout">Sign out</button>
+        </div>
+      </header>
+
+      <div class="tiles" id="tiles">
+        <div class="tile accent"><div class="label">Total signups</div><div class="value" id="t-total">–</div><div class="sub" id="t-total-sub">unique emails</div></div>
+        <div class="tile"><div class="label">Reserved a slot</div><div class="value" id="t-pre">–</div><div class="sub">"preorders"</div></div>
+        <div class="tile"><div class="label">"When can I start?"</div><div class="value" id="t-ask">–</div><div class="sub" id="t-ask-sub">asks</div></div>
+        <div class="tile"><div class="label">Last 7 days</div><div class="value" id="t-7">–</div><div class="sub" id="t-30">–</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Signups per day, last 30 days</h2><span class="hint" id="chartHint"></span></div>
+        <div class="chart" id="chart"><div class="skeleton"></div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>People</h2><span class="hint">Most recent 100 · export CSV for everything</span></div>
+        <div class="filters" role="group" aria-label="Filter by intent">
+          <button class="chip" data-f="all" aria-pressed="true">All</button>
+          <button class="chip" data-f="preorder" aria-pressed="false">Reserved</button>
+          <button class="chip" data-f="when_can_i_buy" aria-pressed="false">When can I start?</button>
+          <button class="chip" data-f="signup" aria-pressed="false">Keep me posted</button>
+        </div>
+        <div class="tablewrap">
+          <table id="table">
+            <thead><tr><th>When</th><th>Email</th><th>Name</th><th>Intent</th><th>Note</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <div class="empty" id="empty" hidden>No signups yet. Share <a href="/early-access">buildark.dev/early-access</a> to start.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const LABEL = { signup: 'Keep me posted', preorder: 'Reserved slot', when_can_i_buy: 'When can I start?' };
+  let data = null, filter = 'all';
+
+  async function load() {
+    const r = await fetch('/api/admin/stats', { cache: 'no-store' });
+    if (r.status === 401) { showLogin(); return; }
+    if (!r.ok) { $('updated').textContent = 'Could not load stats.'; return; }
+    data = await r.json();
+    $('login').hidden = true; $('dash').hidden = false;
+    render();
+  }
+
+  function showLogin() { $('login').hidden = false; $('dash').hidden = true; $('pw').focus(); }
+
+  function render() {
+    $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    $('t-total').textContent = data.total;
+    $('t-pre').textContent = data.preorders;
+    $('t-ask').textContent = data.asks;
+    $('t-ask-sub').textContent = data.askers === data.asks ? 'asks' : `asks from ${data.askers} people`;
+    $('t-7').textContent = data.last_7_days;
+    $('t-30').textContent = `${data.last_30_days} in the last 30 days`;
+    renderChart(data.days);
+    renderTable();
+  }
+
+  function renderChart(days) {
+    const el = $('chart'); el.innerHTML = '';
+    const W = el.clientWidth || 800, H = 200, padL = 28, padB = 22, padT = 8;
+    const max = Math.max(1, ...days.map(d => d.signups));
+    const ticks = max <= 4 ? max : 4;
+    const innerW = W - padL, innerH = H - padB - padT;
+    const step = innerW / days.length, barW = Math.max(2, step - 2);   /* 2px surface gap between bars */
+    const y = v => padT + innerH - (v / max) * innerH;
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', `Signups per day for the last 30 days, ${days.reduce((s, d) => s + d.signups, 0)} total`);
+    const grid = document.createElementNS(svgNS, 'g'); grid.setAttribute('class', 'grid');
+    const axis = document.createElementNS(svgNS, 'g'); axis.setAttribute('class', 'axis');
+    for (let i = 0; i <= ticks; i++) {
+      const v = Math.round((max / ticks) * i), yy = y(v);
+      const l = document.createElementNS(svgNS, 'line'); l.setAttribute('x1', padL); l.setAttribute('x2', W); l.setAttribute('y1', yy); l.setAttribute('y2', yy); grid.appendChild(l);
+      const t = document.createElementNS(svgNS, 'text'); t.setAttribute('x', padL - 6); t.setAttribute('y', yy + 4); t.setAttribute('text-anchor', 'end'); t.textContent = v; axis.appendChild(t);
+    }
+    svg.appendChild(grid);
+    const tip = document.createElement('div'); tip.className = 'tooltip';
+    const today = new Date().toISOString().slice(0, 10);
+    days.forEach((d, i) => {
+      const x = padL + i * step;
+      const g = document.createElementNS(svgNS, 'g'); g.setAttribute('class', 'col');
+      const bar = document.createElementNS(svgNS, 'rect'); bar.setAttribute('class', 'bar' + (d.day === today ? ' today' : ''));
+      const h = d.signups ? Math.max(3, innerH * d.signups / max) : 0;
+      bar.setAttribute('x', x + 1); bar.setAttribute('width', barW); bar.setAttribute('y', padT + innerH - h); bar.setAttribute('height', h); bar.setAttribute('rx', 3);
+      const hit = document.createElementNS(svgNS, 'rect'); hit.setAttribute('class', 'hit'); hit.setAttribute('x', x); hit.setAttribute('width', step); hit.setAttribute('y', 0); hit.setAttribute('height', H);
+      g.appendChild(bar); g.appendChild(hit);
+      const label = new Date(d.day + 'T00:00:00').toLocaleDateString([], { month: 'short', day: 'numeric' });
+      g.addEventListener('mouseenter', () => { tip.innerHTML = `${label}: <strong>${d.signups}</strong> signup${d.signups === 1 ? '' : 's'}`; tip.style.left = (x + step / 2) / W * 100 + '%'; tip.style.top = (padT + innerH - h) + 'px'; tip.style.opacity = 1; });
+      g.addEventListener('mouseleave', () => { tip.style.opacity = 0; });
+      svg.appendChild(g);
+      if (i % 7 === 0 || i === days.length - 1) {
+        const t = document.createElementNS(svgNS, 'text'); t.setAttribute('x', x + step / 2); t.setAttribute('y', H - 6); t.setAttribute('text-anchor', 'middle'); t.textContent = label; axis.appendChild(t);
+      }
+    });
+    svg.appendChild(axis);
+    el.appendChild(svg); el.appendChild(tip);
+    const total30 = days.reduce((s, d) => s + d.signups, 0);
+    $('chartHint').textContent = total30 ? `Peak day: ${max}` : 'Nothing yet';
+  }
+
+  function renderTable() {
+    const rows = data.recent.filter(r => filter === 'all' || r.intent === filter);
+    const tb = $('rows'); tb.innerHTML = '';
+    $('empty').hidden = rows.length > 0; $('table').hidden = rows.length === 0;
+    for (const r of rows) {
+      const tr = document.createElement('tr');
+      const when = new Date(r.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      tr.innerHTML = `<td style="white-space:nowrap">${when}</td><td class="email"><a href="mailto:${esc(r.email)}">${esc(r.email)}</a></td><td>${esc(r.name) || '—'}</td><td><span class="badge ${r.intent}">${LABEL[r.intent] || r.intent}</span></td><td class="note">${esc(r.note) || '—'}</td>`;
+      tb.appendChild(tr);
+    }
+  }
+  const esc = (s) => s == null ? '' : String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+    filter = c.dataset.f;
+    document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
+    renderTable();
+  }));
+  $('refresh').addEventListener('click', load);
+  $('logout').addEventListener('click', async () => { await fetch('/api/admin/login', { method: 'DELETE' }); showLogin(); });
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); $('loginErr').textContent = ''; $('loginBtn').disabled = true;
+    const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('pw').value }) });
+    $('loginBtn').disabled = false;
+    if (!r.ok) { $('loginErr').textContent = 'Wrong password.'; $('pw').select(); return; }
+    $('pw').value = ''; load();
+  });
+  window.addEventListener('resize', () => { if (data) renderChart(data.days); });
+  load();
+</script>
+</body>
+</html>

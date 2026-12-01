@@ -1,3 +1,5 @@
 .vercel
 LANDING-CRO.md
 SEO-AUDIT.md
+.env*.local
+node_modules
