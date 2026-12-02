@@ -193,7 +193,18 @@ export async function sendBookingNotification(booking: Booking, eventType: Event
     </html>
   `
 
-  const icsContent = generateIcs(booking, eventType)
+  // Only attach an .ics when the event did NOT make it onto the Zoho calendar.
+  // When it did, Zoho Mail would auto-add the attachment and Raz would see the
+  // meeting twice.
+  const attachments = booking.zoho_event_id
+    ? undefined
+    : [
+        {
+          filename: 'invite.ics',
+          content: Buffer.from(generateIcs(booking, eventType)).toString('base64'),
+          content_type: 'text/calendar; method=REQUEST; charset=UTF-8',
+        },
+      ]
 
   try {
     await getResend().emails.send({
@@ -201,13 +212,7 @@ export async function sendBookingNotification(booking: Booking, eventType: Event
       to: ADMIN_EMAIL,
       subject: `New Booking: ${eventType.name} — ${booking.booker_name}`,
       html,
-      attachments: [
-        {
-          filename: 'invite.ics',
-          content: Buffer.from(icsContent).toString('base64'),
-          content_type: 'text/calendar; method=REQUEST; charset=UTF-8',
-        },
-      ],
+      ...(attachments ? { attachments } : {}),
     })
   } catch (err) {
     console.error('[email] sendBookingNotification failed:', err)

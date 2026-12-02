@@ -67,13 +67,15 @@ export async function getZohoBusyTimes(
   try {
     const accessToken = await getAccessToken()
 
-    // Build epoch range for the full day
-    const startOfDay = new Date(`${date}T00:00:00Z`)
-    const endOfDay = new Date(`${date}T23:59:59Z`)
-    const startEpoch = Math.floor(startOfDay.getTime() / 1000)
-    const endEpoch = Math.floor(endOfDay.getTime() / 1000)
-
-    const url = `${ZOHO_API_BASE}/calendars/${calendarId}/events?range=${startEpoch},${endEpoch}`
+    // Zoho wants `range` as URL-encoded JSON with basic-format UTC timestamps.
+    // Widen by a day on each side so events that straddle midnight in LA still count.
+    const d = new Date(`${date}T00:00:00Z`)
+    const fmt = (x: Date) => x.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')
+    const range = JSON.stringify({
+      start: fmt(new Date(d.getTime() - 86400000)),
+      end: fmt(new Date(d.getTime() + 2 * 86400000)),
+    })
+    const url = `${ZOHO_API_BASE}/calendars/${calendarId}/events?range=${encodeURIComponent(range)}`
 
     const res = await fetch(url, {
       headers: {
@@ -90,14 +92,30 @@ export async function getZohoBusyTimes(
     const data = await res.json()
     const events = data.events ?? []
 
-    return events.map((event: { dateandtime?: { start: string; end: string }; start?: string; end?: string }) => ({
-      start: event.dateandtime?.start ?? event.start ?? '',
-      end: event.dateandtime?.end ?? event.end ?? '',
-    })).filter((e: { start: string; end: string }) => e.start && e.end)
+    return events
+      .map((event: { dateandtime?: { start: string; end: string }; start?: string; end?: string }) => ({
+        start: zohoToIso(event.dateandtime?.start ?? event.start ?? ''),
+        end: zohoToIso(event.dateandtime?.end ?? event.end ?? ''),
+      }))
+      .filter((e: { start: string; end: string }) => e.start && e.end)
   } catch (err) {
     console.error('[zoho] getZohoBusyTimes error:', err)
     return []
   }
+}
+
+/**
+ * Zoho returns times like "20261209T100000-0800", "20261209T180000Z" or, for
+ * all-day events, "20261209". Convert to something date-fns parseISO accepts.
+ */
+function zohoToIso(value: string): string {
+  if (!value) return ''
+  const m = value.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z|[+-]\d{2}:?\d{2})?)?$/)
+  if (!m) return value
+  const [, y, mo, da, h, mi, s, tz] = m
+  if (!h) return `${y}-${mo}-${da}T00:00:00Z` // all-day: treat as a UTC day
+  const off = !tz || tz === 'Z' ? 'Z' : tz.length === 5 ? `${tz.slice(0, 3)}:${tz.slice(3)}` : tz
+  return `${y}-${mo}-${da}T${h}:${mi}:${s}${off}`
 }
 
 export async function createZohoEvent(params: {
@@ -217,10 +235,22 @@ export async function deleteZohoEvent(calendarId: string, eventId: string): Prom
   try {
     const accessToken = await getAccessToken()
 
+    // Zoho requires the event's current etag on delete.
+    const getRes = await fetch(`${ZOHO_API_BASE}/calendars/${calendarId}/events/${eventId}`, {
+      headers: { Authorization: `Zoho-oauthtoken ${accessToken}` },
+    })
+    if (!getRes.ok) {
+      console.error('[zoho] Could not load event before delete:', getRes.status, await getRes.text())
+      return
+    }
+    const getData = await getRes.json()
+    const etag = String(getData.events?.[0]?.etag ?? '')
+
     const res = await fetch(`${ZOHO_API_BASE}/calendars/${calendarId}/events/${eventId}`, {
       method: 'DELETE',
       headers: {
         Authorization: `Zoho-oauthtoken ${accessToken}`,
+        ...(etag ? { etag } : {}),
       },
     })
 
