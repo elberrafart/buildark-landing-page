@@ -1,0 +1,6 @@
+# Not part of the landing site deployment (the booking app is its own Vercel project)
+booking-app
+LANDING-CRO.md
+SEO-AUDIT.md
+README.md
+.env*.local
