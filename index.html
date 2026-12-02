@@ -118,12 +118,12 @@
   {
     "@context": "https://schema.org",
     "@type": "Service",
-    "serviceType": "Mobile App Development",
+    "serviceType": "Web Design for Contractors and Trades",
     "provider": { "@id": "https://buildark.dev/#organization" },
-    "name": "Mobile Apps & Our Own Products",
-    "description": "Mobile apps for clients, plus our own products in development — built with the same craft and standards we apply to client work.",
-    "areaServed": "Worldwide",
-    "url": "https://buildark.dev/#services"
+    "name": "Contractor Websites: $500, live in 10 days",
+    "description": "Five-page website for painters, contractors and trades with a quote form, click-to-call, reviews and license display. Founding price $500 build + $99/month for the first four; then $1,000 + $149/month.",
+    "areaServed": "US",
+    "url": "https://buildark.dev/contractors"
   }
   </script>
 
@@ -285,11 +285,11 @@
     #mobileMenu a.cta-mobile{ color: var(--teal); }
 
     /* ── HERO ── */
-    #hero { height: calc(var(--vh, 1vh) * 165); }
+    #hero { height: auto; }
 
     .hero-stage {
-      position: sticky; top: 0;
-      height: calc(var(--vh, 1vh) * 100); min-height: 500px;
+      position: relative;
+      height: calc(var(--vh, 1vh) * 100); min-height: 620px; max-height: 880px;
       overflow: hidden;
       background: #EEF4FC;
       transition: background 1s cubic-bezier(0.4, 0, 0.2, 1);
@@ -303,18 +303,19 @@
     /* Hero text: centered in upper portion, leaving room for ark at bottom */
     .hero-content {
       position: absolute;
-      inset: 0 0 200px 0;        /* reserve bottom 200px for ark + waves */
+      inset: 0 0 150px 0;        /* reserve bottom for ark + waves */
       z-index: 10;
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
       text-align: center;
-      padding: max(5rem, 12vh) 1.5rem 0;
+      padding: 5.5rem 1.5rem 0;
     }
 
     .hero-h1 {
-      font-size: clamp(2.8rem, 7vw, 4.8rem);
-      color: var(--navy); line-height: 1.08; margin-bottom: 1.25rem;
-      animation: fadeInUp 0.8s ease both;
+      font-size: clamp(2rem, 5.2vw, 3.8rem);
+      max-width: 21ch; text-wrap: balance; overflow-wrap: anywhere;
+      color: var(--navy); line-height: 1.08; margin-bottom: 1.1rem;
+      animation: fadeInUp 0.5s ease both;
       transition: color 0.9s;
     }
     .hero-stage.flooded .hero-h1 { color: #EEF4FC; }
@@ -324,8 +325,8 @@
       font-size: clamp(1rem, 2.2vw, 1.25rem); font-weight: 500;
       color: var(--navy-mid);
       text-shadow: 0 0 18px rgba(255,255,255,0.9), 0 0 36px rgba(255,255,255,0.6);
-      margin-bottom: 2.25rem;
-      animation: fadeInUp 0.8s 0.3s ease both;
+      margin-bottom: 1.75rem; max-width: 44rem; line-height: 1.55;
+      animation: fadeInUp 0.5s 0.08s ease both;
       transition: color 0.9s, text-shadow 0.9s;
     }
     .hero-stage.flooded .hero-tagline {
@@ -338,9 +339,17 @@
       padding: 0.9rem 2.25rem; background: var(--navy); color: #fff;
       font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 1rem;
       text-decoration: none; border-radius: 50px;
-      animation: fadeInUp 0.8s 0.6s ease both;
       transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
     }
+    .hero-actions {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.75rem 1.4rem;
+      animation: fadeInUp 0.5s 0.16s ease both;
+    }
+    .hero-alt {
+      font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.95rem;
+      color: var(--navy-mid); text-decoration: underline; text-underline-offset: 3px;
+    }
+    .hero-alt:hover { color: var(--navy); }
     .hero-cta:hover {
       background: var(--navy-mid); transform: translateY(-2px);
       box-shadow: 0 8px 28px rgba(13, 43, 78, 0.35);
@@ -361,7 +370,7 @@
       margin-top: 1.1rem;
       letter-spacing: 0.01em;
       text-shadow: 0 0 14px rgba(255,255,255,0.85);
-      animation: fadeInUp 0.8s 0.75s ease both;
+      animation: fadeInUp 0.5s 0.2s ease both;
       transition: color 0.9s, text-shadow 0.9s;
     }
     .hero-stage.flooded .hero-microcopy {
@@ -394,8 +403,38 @@
       to   { opacity: 1; transform: translateY(0); }
     }
 
+    /* ── FACT STRIP (under hero) ── */
+    #facts { background: var(--navy); padding: 1.1rem 2rem; }
+    .facts-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem 2rem; }
+    .fact { display: flex; gap: 0.6rem; align-items: flex-start; color: #EEF4FC; font-family: 'DM Sans', sans-serif; font-size: 0.92rem; line-height: 1.45; }
+    .fact svg { flex-shrink: 0; margin-top: 0.2rem; }
+    .fact strong { color: #fff; }
+
+    /* ── PROOF ── */
+    #work { background: var(--bg-alt); }
+    .work { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .work-card { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }
+    .work-card .shot { position: relative; background: var(--bg-alt); aspect-ratio: 16 / 10.75; overflow: hidden; }
+    .work-card .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+    .work-card .shot .m { position: absolute; right: 12px; bottom: -6px; width: 26%; border-radius: 10px 10px 0 0; box-shadow: 0 8px 24px rgba(3,12,30,0.35); border: 3px solid #fff; border-bottom: 0; height: auto; }
+    .work-card .meta { padding: 1.1rem 1.25rem 1.25rem; }
+    .work-card h3 { font-size: 1.05rem; color: var(--text); margin-bottom: 0.25rem; }
+    .work-card p { font-family: 'DM Sans', sans-serif; color: var(--muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 0.6rem; }
+    .work-card a { font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.9rem; color: var(--teal-text); }
+    .founder-strip { max-width: 760px; margin: 2.5rem auto 0; display: grid; grid-template-columns: 88px 1fr; gap: 1.25rem; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 1.4rem 1.6rem; box-shadow: var(--shadow); }
+    .founder-strip img { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; display: block; border: 2px solid var(--border); }
+    .founder-strip p { font-family: 'DM Sans', sans-serif; font-size: 0.98rem; color: var(--text); line-height: 1.65; }
+    .founder-strip p span { color: var(--muted); }
+
+    /* ── OFFER CARD ── */
+    .card.offer { border-color: rgba(245, 184, 46, 0.85); }
+    .card.offer::after { background: #F5B82E; }
+    .card .tag { display: inline-block; font-family: 'DM Sans', sans-serif; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; background: #F5B82E; color: var(--navy); padding: 0.22rem 0.65rem; border-radius: 50px; margin-bottom: 1rem; position: relative; z-index: 1; }
+    .card .card-link { display: inline-block; margin-top: 1rem; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 0.95rem; color: var(--teal-text); text-decoration: none; position: relative; z-index: 1; }
+    .card .card-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
     /* ── SECTIONS ── */
-    section:not(#hero) {
+    section:not(#hero):not(#facts) {
       padding: 6rem 2rem;
       padding-left:  max(2rem, env(safe-area-inset-left));
       padding-right: max(2rem, env(safe-area-inset-right));
@@ -679,6 +718,8 @@
     @media (max-width: 960px) {
       .why-blocks     { grid-template-columns: 1fr; gap: 1rem; }
       .contact-inner  { grid-template-columns: 1fr; gap: 3rem; }
+      .facts-inner    { grid-template-columns: 1fr; gap: 0.5rem; }
+      .fact           { font-size: 0.88rem; }
     }
 
     @media (max-width: 700px) {
@@ -686,12 +727,14 @@
       .nav-hamburger  { display: flex; }
       #navbar         { padding: 0.85rem 1.4rem; padding-left: max(1.4rem, env(safe-area-inset-left)); padding-right: max(1.4rem, env(safe-area-inset-right)); }
 
-      section:not(#hero) { padding: 4rem 1.25rem; padding-left: max(1.25rem, env(safe-area-inset-left)); padding-right: max(1.25rem, env(safe-area-inset-right)); }
+      section:not(#hero):not(#facts) { padding: 4rem 1.25rem; padding-left: max(1.25rem, env(safe-area-inset-left)); padding-right: max(1.25rem, env(safe-area-inset-right)); }
+      #facts { padding: 1rem 1.25rem; }
 
-      .cards         { grid-template-columns: 1fr; }
+      .cards, .work  { grid-template-columns: 1fr; }
+      .founder-strip { grid-template-columns: 1fr; text-align: center; justify-items: center; }
 
       /* Less bottom reserve on mobile — ark is smaller */
-      .hero-content  { inset: 0 0 140px 0; padding-top: max(4rem, 10vh); }
+      .hero-content  { inset: 0 0 120px 0; padding-top: 4.5rem; }
 
       .footer-inner  { flex-direction: column; text-align: center; gap: 0.75rem; }
       .footer-links  { justify-content: center; }
@@ -719,7 +762,7 @@
     <li><a href="#about">About</a></li>
     <li><a href="#faq">FAQ</a></li>
     <li><a href="/contractors">For Contractors</a></li>
-    <li><a href="https://bookings.buildark.dev" class="nav-book">Book a Call</a></li>
+    <li><a href="https://bookings.buildark.dev" class="nav-book">Book a free call</a></li>
   </ul>
   <button class="nav-hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
     <span></span><span></span><span></span>
@@ -731,7 +774,7 @@
   <a href="#about"    id="m-about">About</a>
   <a href="#faq"      id="m-faq">FAQ</a>
   <a href="/contractors" id="m-early">For Contractors</a>
-  <a href="https://bookings.buildark.dev" id="m-book" class="cta-mobile">Book a Call</a>
+  <a href="https://bookings.buildark.dev" id="m-book" class="cta-mobile">Book a free call</a>
 </div>
 
 <main id="main">
@@ -745,20 +788,46 @@
     </div>
 
     <div class="hero-content">
-      <h1 class="hero-h1">Your Small Business Deserves Better Than a Template</h1>
-      <p class="hero-tagline">Custom websites, apps, and internal tools for small businesses — designed around how you actually work.</p>
-      <a href="#contact" class="hero-cta">Tell Us What You Need &rarr;</a>
-      <p class="hero-microcopy">Free 20-min call · Honest quote in 48 hours · No pitch decks</p>
+      <h1 class="hero-h1">A website or app built around how your business actually runs.</h1>
+      <p class="hero-tagline">Scoped in one free 20-minute call. Firm quote in 48 hours. Yours forever: code, domain, accounts. Contractor sites from <strong>$500</strong>, live in 10 days.</p>
+      <div class="hero-actions">
+        <a href="https://bookings.buildark.dev" class="hero-cta">Book a free 20-minute call &rarr;</a>
+        <a href="#contact" class="hero-alt">or send a quick note</a>
+      </div>
+      <p class="hero-microcopy">Built in Los Angeles · Working with small businesses across the US</p>
     </div>
 
-    <div class="scroll-indicator" id="scrollHint" aria-hidden="true">
-      <span>Scroll to explore</span>
-      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"
-           stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="4,6 9,12 14,6"/>
-      </svg>
-    </div>
+  </div>
+</section>
 
+<!-- ══ FACT STRIP ════════════════════════════════════════════════ -->
+<section id="facts" aria-label="Key facts">
+  <div class="facts-inner">
+    <div class="fact"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00AFA2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Firm quote in 48 hours</strong> after a 20-minute call. No retainers, no hidden fees.</span></div>
+    <div class="fact"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00AFA2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Live in 1 to 2 weeks</strong> for websites, 4 to 8 weeks for most apps. Timeline in writing.</span></div>
+    <div class="fact"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00AFA2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span><strong>You own everything.</strong> Code, domain, hosting, accounts, all in your name from day one.</span></div>
+  </div>
+</section>
+
+<!-- ══ PROOF ═════════════════════════════════════════════════════ -->
+<section id="work" aria-labelledby="work-heading">
+  <div class="section-inner">
+    <h2 class="section-heading animate-on-scroll" id="work-heading">Work that's live right now</h2>
+    <p class="section-sub animate-on-scroll" style="transition-delay:.1s">Real businesses, real sites. Click through and judge for yourself.</p>
+    <div class="work">
+      <article class="work-card animate-on-scroll" style="transition-delay:0s">
+        <div class="shot"><img src="/img/tonys-desktop.jpg" alt="Tony's Painting Service website homepage on desktop" loading="lazy" width="1280" height="860" /><img class="m" src="/img/tonys-mobile.jpg" alt="" loading="lazy" width="390" height="844" /></div>
+        <div class="meta"><h3>Tony's Painting Service</h3><p>Residential &amp; commercial painting, San Fernando Valley. Quote form to the owner's phone, click-to-call, reviews and license number on every page.</p><a href="https://tonyspaintingservice.com" target="_blank" rel="noopener">See the live site &rarr;</a></div>
+      </article>
+      <article class="work-card animate-on-scroll" style="transition-delay:.1s">
+        <div class="shot"><img src="/img/hch-desktop.jpg" alt="Helpful Construction Hand website homepage on desktop" loading="lazy" width="1280" height="860" /><img class="m" src="/img/hch-mobile.jpg" alt="" loading="lazy" width="390" height="844" /></div>
+        <div class="meta"><h3>Helpful Construction Hand</h3><p>Licensed general contractor. 24/7 emergency repair, remodels, ADUs. Free-estimate form and a call button that follows you down the page.</p><a href="https://helpfulconstructionhand.com" target="_blank" rel="noopener">See the live site &rarr;</a></div>
+      </article>
+    </div>
+    <div class="founder-strip animate-on-scroll" style="transition-delay:.15s">
+      <img src="/img/raz.jpg" alt="Raz, founder of BuildArk" width="88" height="88" loading="lazy" decoding="async" />
+      <p><strong>Both sites were designed, built, hosted and launched by one person: Raz.</strong> <span>Self-taught developer, runs BuildArk solo from Los Angeles, and answers his own email and texts. When you work with BuildArk, that's who you get.</span></p>
+    </div>
   </div>
 </section>
 
@@ -796,17 +865,11 @@
         <h3>Websites That Convert</h3>
         <p>Your small business website is the first thing people see. We build landing pages and full sites that load fast, look sharp, and turn visitors into paying customers.</p>
       </div>
-      <div class="card animate-on-scroll" style="transition-delay:.2s">
-        <svg class="card-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <path d="M24 7 C24 7 36 13 36 27 L24 36 L12 27 C12 13 24 7 24 7Z"
-                stroke="#00C9B1" stroke-width="1.5" fill="rgba(0,201,177,0.07)" stroke-linejoin="round"/>
-          <circle cx="24" cy="22" r="4.5" stroke="#00C9B1" stroke-width="1.5" fill="rgba(0,201,177,0.14)"/>
-          <path d="M12 27 L6 36 L13 33" stroke="#3B82F6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M36 27 L42 36 L35 33" stroke="#3B82F6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M20 36 Q24 44 28 36" stroke="#00C9B1" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.55"/>
-        </svg>
-        <h3>Our Own Products</h3>
-        <p>We're also building our own apps, on the same stack we use for clients. Same craft, same standards. If it's not good enough for our name, it's not good enough for yours.</p>
+      <div class="card offer animate-on-scroll" style="transition-delay:.2s">
+        <span class="tag">Founding price · 4 spots</span>
+        <h3>Contractor Websites: $500, live in 10 days</h3>
+        <p>A five-page site for painters, contractors and trades. Quote form that hits your phone, click-to-call on every page, your reviews and license up front. Founding price for the first four: $500 build + $99/mo. After that, $1,000 + $149/mo.</p>
+        <a href="/contractors" class="card-link">See the full offer &rarr;</a>
       </div>
     </div>
   </div>
@@ -818,17 +881,17 @@
 <section id="about" aria-labelledby="about-heading">
   <div class="section-inner">
     <h2 class="section-heading animate-on-scroll" id="about-heading">Why Small Businesses Choose BuildArk</h2>
-    <p class="section-sub animate-on-scroll" style="transition-delay:.1s">Most agencies juggle dozens of clients. We don't.</p>
+    <p class="section-sub animate-on-scroll" style="transition-delay:.1s">Most agencies juggle dozens of clients. We take on a handful at a time.</p>
     <div class="why-blocks">
       <div class="why-block animate-on-scroll" style="transition-delay:0s">
         <div class="why-number">01</div>
-        <span class="why-label">Boutique</span>
-        <p class="why-desc">We take on a handful of clients at a time. That means you get our full attention — not a ticket number.</p>
+        <span class="why-label">One person, not a queue</span>
+        <p class="why-desc">You text Raz, and Raz replies, usually the same day. No account manager, no ticket number, no "let me check with the team."</p>
       </div>
       <div class="why-block animate-on-scroll" style="transition-delay:.15s">
         <div class="why-number">02</div>
-        <span class="why-label">Full-Stack</span>
-        <p class="why-desc">Design, code, hosting, launch. One team handles it all. No handoffs, no finger-pointing, no delays.</p>
+        <span class="why-label">Design to launch, one pair of hands</span>
+        <p class="why-desc">The two sites above were designed, built, hosted and launched by the same person. No handoffs, no finger-pointing, no delays.</p>
       </div>
       <div class="why-block animate-on-scroll" style="transition-delay:.3s">
         <div class="why-number">03</div>
@@ -905,7 +968,7 @@
       </div>
     </div>
     <div class="contact-right animate-on-scroll" style="transition-delay:.15s">
-      <p class="form-intro">Takes about two minutes. We reply within one business day to set up a scoping conversation — no pitch decks.</p>
+      <p class="form-intro">Two minutes. We reply within one business day with next steps. Prefer to skip the form? <a href="https://bookings.buildark.dev" style="color:var(--teal-text);font-weight:600">Book a free 20-minute call</a>.</p>
       <form class="contact-form" id="contactForm" novalidate>
         <div class="form-row">
           <div class="form-field">
@@ -919,7 +982,7 @@
         </div>
         <div class="form-row">
           <div class="form-field">
-            <label for="cf-phone">Phone <span style="opacity:.45;font-weight:400">(optional)</span></label>
+            <label for="cf-phone">Phone <span style="opacity:.45;font-weight:400">(optional, text is fastest)</span></label>
             <input type="tel" id="cf-phone" name="phone" placeholder="+1 (555) 000-0000" autocomplete="tel" />
           </div>
           <div class="form-field">
@@ -928,12 +991,12 @@
           </div>
         </div>
         <div class="form-field">
-          <label for="cf-message">Message *</label>
-          <textarea id="cf-message" name="message" placeholder="What are you trying to build — or what's broken right now? A few bullet points help us prep for the call." required></textarea>
+          <label for="cf-message">What are you working on? <span style="opacity:.45;font-weight:400">(optional)</span></label>
+          <textarea id="cf-message" name="message" placeholder="A sentence is plenty. What are you trying to build, or what's broken right now?"></textarea>
         </div>
         <div class="form-status" id="formStatus" role="alert"></div>
-        <button type="submit" class="form-submit" id="formSubmit">Send My Request &rarr;</button>
-        <p class="form-microcopy">Free discovery call · Honest quote in 48 hours · Your info stays with us.</p>
+        <button type="submit" class="form-submit" id="formSubmit">Get my quote in 48 hours &rarr;</button>
+        <p class="form-microcopy">Free 20-minute call · Firm quote in 48 hours · Your info stays with us.</p>
         <p class="form-consent">By sending this, you agree to our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms</a>. We only use your details to reply to you — no marketing lists.</p>
       </form>
     </div>
@@ -943,16 +1006,16 @@
 </main>
 
 <!-- ══ STICKY MOBILE CTA ═════════════════════════════════════════ -->
-<a href="#contact" id="stickyCTA" class="sticky-cta" aria-label="Start a project">Start a project &rarr;</a>
+<a href="https://bookings.buildark.dev" id="stickyCTA" class="sticky-cta">Book a free 20-minute call &rarr;</a>
 
 <!-- ══ FOOTER ═══════════════════════════════════════════════════ -->
-<section class="footer-cta-section" aria-label="Start a project">
+<section class="footer-cta-section" aria-label="Book a call">
   <div class="footer-cta-inner animate-on-scroll">
     <h3 class="footer-cta-heading">Think we might be a fit?</h3>
-    <p class="footer-cta-sub">Free 20-minute call. Honest quote in 48 hours. No pressure.</p>
+    <p class="footer-cta-sub">Free 20-minute call. Firm quote in 48 hours. If we're not the right fit, we'll say so.</p>
     <div class="footer-cta-buttons">
-      <a href="#contact" class="footer-cta-primary">Start a project &rarr;</a>
-      <a href="https://bookings.buildark.dev" class="footer-cta-secondary">Book a Call</a>
+      <a href="https://bookings.buildark.dev" class="footer-cta-primary">Book a free 20-minute call &rarr;</a>
+      <a href="#contact" class="footer-cta-secondary">Send a message instead</a>
     </div>
   </div>
 </section>
@@ -1219,7 +1282,7 @@
     navbar.classList.toggle('scrolled', window.scrollY > 20 && !flooded);
     themeColor.content = flooded ? '#051226' : '#EEF4FC';
 
-    scrollHint.classList.toggle('gone', scrollProg > 0.04);
+    if (scrollHint) scrollHint.classList.toggle('gone', scrollProg > 0.04);
 
     /* Sticky mobile CTA: show after 30% of page; hide once near contact form */
     const totalScroll  = document.documentElement.scrollHeight - window.innerHeight;
@@ -1290,7 +1353,7 @@
       company: document.getElementById('cf-company').value.trim(),
       message: document.getElementById('cf-message').value.trim(),
     };
-    const required = ['cf-name', 'cf-email', 'cf-message'];
+    const required = ['cf-name', 'cf-email'];
     required.forEach(id => document.getElementById(id).removeAttribute('aria-invalid'));
     const missing = required.filter(id => !document.getElementById(id).value.trim());
     const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email);
@@ -1298,12 +1361,13 @@
       const bad = missing.length ? missing : ['cf-email'];
       bad.forEach(id => document.getElementById(id).setAttribute('aria-invalid', 'true'));
       formStatus.className = 'form-status error';
-      formStatus.textContent = missing.length ? 'Please fill in your name, email, and message.' : 'Please enter a valid email address.';
+      formStatus.textContent = missing.length ? 'Please add your name and email.' : 'Please enter a valid email address.';
       document.getElementById(bad[0]).focus();
       formSubmit.disabled = false;
-      formSubmit.innerHTML = 'Send My Request &rarr;';
+      formSubmit.innerHTML = 'Get my quote in 48 hours &rarr;';
       return;
     }
+    if (!body.message) body.message = '(No message. Please reach out to set up a call.)';
     try {
       const res  = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const data = await res.json();
@@ -1317,7 +1381,7 @@
       formStatus.textContent = err.message || 'Failed to send. Please email us directly at raz@buildark.dev.';
     } finally {
       formSubmit.disabled = false;
-      formSubmit.innerHTML = 'Send My Request &rarr;';
+      formSubmit.innerHTML = 'Get my quote in 48 hours &rarr;';
     }
   });
 </script>
