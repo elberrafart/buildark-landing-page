@@ -185,12 +185,21 @@ export default function SuccessPage() {
           )}
 
           {booking && (
-            <a
-              href={`${APP_URL}/cancel/${booking.cancellation_token}`}
-              className="block w-full py-3 text-sm text-muted hover:text-red-500 transition-colors"
-            >
-              Need to cancel? Click here
-            </a>
+            <div className="flex items-center justify-center gap-4 py-3 text-sm">
+              <a
+                href={`${APP_URL}/reschedule/${booking.cancellation_token}`}
+                className="text-muted hover:text-teal-dark transition-colors"
+              >
+                Need a different time? Reschedule
+              </a>
+              <span className="text-gray-300">|</span>
+              <a
+                href={`${APP_URL}/cancel/${booking.cancellation_token}`}
+                className="text-muted hover:text-red-500 transition-colors"
+              >
+                Cancel
+              </a>
+            </div>
           )}
 
           <a

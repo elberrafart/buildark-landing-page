@@ -9,7 +9,7 @@
     "buffer_after_minutes": 10,
     "color": "#00B4D8",
     "is_active": true,
-    "location_type": "google_meet",
+    "location_type": "zoho_meeting",
     "created_at": "2024-01-01T00:00:00Z"
   },
   {
@@ -22,7 +22,7 @@
     "buffer_after_minutes": 15,
     "color": "#F4A261",
     "is_active": true,
-    "location_type": "google_meet",
+    "location_type": "zoho_meeting",
     "created_at": "2024-01-01T00:00:00Z"
   }
 ]

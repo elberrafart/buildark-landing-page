@@ -2,7 +2,8 @@ export const dynamic = 'force-dynamic'
 
 import { NextRequest, NextResponse } from 'next/server'
 import { createBooking, getEventTypeById, updateBooking } from '@/lib/store'
-import { createZohoEvent, createZohoMeeting } from '@/lib/zoho'
+import { createZohoEvent } from '@/lib/zoho'
+import { isSlotAvailable } from '@/lib/slots'
 import { getTokens } from '@/lib/token-store'
 import { sendBookingConfirmation, sendBookingNotification } from '@/lib/email'
 
@@ -46,6 +47,16 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Event type is not active' }, { status: 400 })
   }
 
+  // Only accept a slot the app itself would offer (inside hours, not blocked,
+  // not already taken). Protects against stale pages and double bookings.
+  const available = await isSlotAvailable({ eventTypeId, start: startTime, end: endTime })
+  if (!available) {
+    return NextResponse.json(
+      { error: 'That time is no longer available. Please pick another slot.' },
+      { status: 409 }
+    )
+  }
+
   // If event type is Zoho Meeting, use location_details as the meet link
   const meetLinkFromEventType =
     eventType.location_type === 'zoho_meeting' && eventType.location_details
@@ -65,48 +76,33 @@ export async function POST(request: NextRequest) {
     ...(meetLinkFromEventType ? { meet_link: meetLinkFromEventType } : {}),
   })
 
-  // Try to create Zoho Meeting + calendar event (non-blocking)
+  // Create the calendar event with a Zoho Meeting attached (non-blocking)
   try {
     const tokens = await getTokens()
     if (tokens?.calendar_id) {
-      // Auto-generate a Zoho Meeting link
-      const autoMeetLink = await createZohoMeeting({
-        title: `${eventType.name} — ${bookerName}`,
-        start: startTime,
-        end: endTime,
-        timezone,
-      })
-
-      const meetLink = autoMeetLink ?? meetLinkFromEventType
-
-      // Update booking with meet link if we got one
-      if (meetLink && !booking.meet_link) {
-        const withLink = await updateBooking(booking.id, { meet_link: meetLink })
-        if (withLink) booking = withLink
-      }
-
       const description = [
         `Booking with ${bookerName} (${bookerEmail})`,
         bookerNotes ? `Notes: ${bookerNotes}` : '',
-        meetLink ? `Zoho Meeting: ${meetLink}` : '',
       ].filter(Boolean).join('\n')
 
-      const { eventId: zohoEventId } = await createZohoEvent({
+      const { eventId: zohoEventId, meetLink } = await createZohoEvent({
         calendarId: tokens.calendar_id,
         title: `${eventType.name} — ${bookerName}`,
         start: startTime,
         end: endTime,
         description,
         attendeeEmail: bookerEmail,
+        attendeeName: bookerName,
         timezone,
       })
-      if (zohoEventId) {
-        const updated = await updateBooking(booking.id, { zoho_event_id: zohoEventId })
-        if (updated) booking = updated
-      }
+      const updated = await updateBooking(booking.id, {
+        zoho_event_id: zohoEventId || undefined,
+        meet_link: meetLink ?? booking.meet_link,
+      })
+      if (updated) booking = updated
     }
   } catch (err) {
-    console.error('[api/bookings] Zoho event/meeting creation failed (continuing):', err)
+    console.error('[api/bookings] Zoho event creation failed (continuing):', err)
   }
 
   // Try to send emails (non-blocking)

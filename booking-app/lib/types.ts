@@ -28,6 +28,16 @@ export interface BlockedDate {
   created_at: string
 }
 
+export interface BlockedTime {
+  id: string
+  date?: string        // "YYYY-MM-DD" for a one-off block
+  day_of_week?: number // 0=Sun...6=Sat for a weekly recurring block
+  start_time: string   // "13:00" in America/Los_Angeles
+  end_time: string     // "15:00"
+  reason?: string
+  created_at: string
+}
+
 export interface Booking {
   id: string
   event_type_id: string
@@ -41,6 +51,8 @@ export interface Booking {
   zoho_event_id?: string
   meet_link?: string
   cancellation_token: string
+  rescheduled_from?: string // ISO8601 UTC: the previous start time, if moved
+  rescheduled_at?: string
   created_at: string
 }
 

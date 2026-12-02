@@ -140,8 +140,13 @@ export default function CancelPage() {
         ) : (
           <>
             <h1 className="font-syne text-3xl font-bold text-navy mb-2">Cancel your booking</h1>
-            <p className="text-muted mb-8">
+            <p className="text-muted mb-2">
               Are you sure you want to cancel? This action cannot be undone.
+            </p>
+            <p className="text-sm mb-8">
+              <a href={`/reschedule/${token}`} className="text-teal-dark font-semibold hover:underline">
+                Just need a different time? Reschedule instead →
+              </a>
             </p>
 
             {/* Booking details */}

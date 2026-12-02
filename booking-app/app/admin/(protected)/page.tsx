@@ -164,6 +164,9 @@ export default function AdminDashboard() {
                   <tr key={b.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-4 py-3 font-medium text-navy whitespace-nowrap">
                       {formatTime(b)}
+                      {b.rescheduled_from && (
+                        <span className="ml-2 text-[10px] uppercase tracking-wide text-amber-dark bg-amber/20 px-1.5 py-0.5 rounded">moved</span>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-navy">{b.booker_name}</td>
                     <td className="px-4 py-3 text-muted">
@@ -177,15 +180,33 @@ export default function AdminDashboard() {
                     <td className="px-4 py-3">
                       <StatusBadge status={b.status} />
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 whitespace-nowrap">
                       {b.status === 'confirmed' && new Date(b.start_time) >= now && (
-                        <button
-                          onClick={() => handleCancel(b)}
-                          disabled={cancellingId === b.id}
-                          className="text-xs text-red-500 hover:text-red-700 font-semibold transition-colors disabled:opacity-50"
-                        >
-                          {cancellingId === b.id ? 'Cancelling...' : 'Cancel'}
-                        </button>
+                        <div className="flex items-center gap-3">
+                          {b.meet_link && (
+                            <a
+                              href={b.meet_link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs text-teal-dark hover:underline font-semibold"
+                            >
+                              Join
+                            </a>
+                          )}
+                          <a
+                            href={`/reschedule/${b.cancellation_token}`}
+                            className="text-xs text-navy hover:text-teal-dark font-semibold transition-colors"
+                          >
+                            Reschedule
+                          </a>
+                          <button
+                            onClick={() => handleCancel(b)}
+                            disabled={cancellingId === b.id}
+                            className="text-xs text-red-500 hover:text-red-700 font-semibold transition-colors disabled:opacity-50"
+                          >
+                            {cancellingId === b.id ? 'Cancelling...' : 'Cancel'}
+                          </button>
+                        </div>
                       )}
                     </td>
                   </tr>

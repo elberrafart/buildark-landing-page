@@ -126,8 +126,36 @@ function detailsTable(booking: Booking, eventType: EventType): string {
   `
 }
 
-export async function sendBookingConfirmation(booking: Booking, eventType: EventType): Promise<void> {
+function manageLinksHtml(booking: Booking): string {
   const cancelUrl = `${APP_URL}/cancel/${booking.cancellation_token}`
+  const rescheduleUrl = `${APP_URL}/reschedule/${booking.cancellation_token}`
+  return `
+    <p style="font-family:'Segoe UI',Arial,sans-serif;font-size:14px;color:#64748B;margin:24px 0 8px;">
+      Need to change the time or cancel? You can do either any time before the meeting:
+    </p>
+    <a href="${rescheduleUrl}" style="display:inline-block;background:#00B4D8;color:#ffffff;font-family:'Segoe UI',Arial,sans-serif;font-size:14px;font-weight:600;padding:12px 24px;border-radius:6px;text-decoration:none;margin-right:8px;">
+      Reschedule
+    </a>
+    <a href="${cancelUrl}" style="display:inline-block;background:#0D1B2A;color:#ffffff;font-family:'Segoe UI',Arial,sans-serif;font-size:14px;font-weight:600;padding:12px 24px;border-radius:6px;text-decoration:none;">
+      Cancel Booking
+    </a>
+  `
+}
+
+function joinCalloutHtml(booking: Booking): string {
+  if (!booking.meet_link) return ''
+  return `
+    <div style="background:#E6F8FC;border:1px solid #B5ECF6;border-radius:8px;padding:16px;margin:0 0 8px;">
+      <p style="font-family:'Segoe UI',Arial,sans-serif;font-size:14px;color:#0D1B2A;margin:0 0 10px;font-weight:600;">Join the call</p>
+      <a href="${booking.meet_link}" style="display:inline-block;background:#0077B6;color:#ffffff;font-family:'Segoe UI',Arial,sans-serif;font-size:14px;font-weight:600;padding:10px 20px;border-radius:6px;text-decoration:none;">
+        Join Zoho Meeting
+      </a>
+      <p style="font-family:'Segoe UI',Arial,sans-serif;font-size:12px;color:#64748B;margin:10px 0 0;word-break:break-all;">${booking.meet_link}</p>
+    </div>
+  `
+}
+
+export async function sendBookingConfirmation(booking: Booking, eventType: EventType): Promise<void> {
 
   const html = `
     <!DOCTYPE html>
@@ -143,12 +171,8 @@ export async function sendBookingConfirmation(booking: Booking, eventType: Event
             Hi ${booking.booker_name}, here are your booking details.
           </p>
           ${detailsTable(booking, eventType)}
-          <p style="font-family:'Segoe UI',Arial,sans-serif;font-size:14px;color:#64748B;margin:24px 0 8px;">
-            Need to cancel? You can do so any time before the meeting:
-          </p>
-          <a href="${cancelUrl}" style="display:inline-block;background:#0D1B2A;color:#ffffff;font-family:'Segoe UI',Arial,sans-serif;font-size:14px;font-weight:600;padding:12px 24px;border-radius:6px;text-decoration:none;">
-            Cancel Booking
-          </a>
+          ${joinCalloutHtml(booking)}
+          ${manageLinksHtml(booking)}
         </div>
         ${footerHtml()}
       </div>
@@ -285,5 +309,104 @@ export async function sendCancellationEmails(booking: Booking, eventType: EventT
     ])
   } catch (err) {
     console.error('[email] sendCancellationEmails failed:', err)
+  }
+}
+
+export async function sendRescheduleEmails(
+  booking: Booking,
+  eventType: EventType,
+  previousStart: string
+): Promise<void> {
+  const previousTime = (() => {
+    try {
+      const d = toZonedTime(parseISO(previousStart), booking.timezone || 'UTC')
+      return `${format(d, 'EEEE, MMMM d, yyyy')} · ${format(d, 'h:mm a')}`
+    } catch { return previousStart }
+  })()
+
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <body style="margin:0;padding:20px;background:#f1f5f9;">
+      <div style="max-width:600px;margin:0 auto;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+        ${headerHtml()}
+        <div style="background:#ffffff;padding:32px;">
+          <h1 style="font-family:'Segoe UI',Arial,sans-serif;font-size:22px;color:#0D1B2A;margin:0 0 8px;">
+            Your booking has been rescheduled
+          </h1>
+          <p style="font-family:'Segoe UI',Arial,sans-serif;font-size:15px;color:#64748B;margin:0 0 8px;">
+            Hi ${booking.booker_name}, your ${eventType.name} has moved. Here are the new details.
+          </p>
+          <p style="font-family:'Segoe UI',Arial,sans-serif;font-size:13px;color:#94A3B8;margin:0 0 24px;">
+            Previously: <s>${previousTime}</s>
+          </p>
+          ${detailsTable(booking, eventType)}
+          ${joinCalloutHtml(booking)}
+          ${manageLinksHtml(booking)}
+        </div>
+        ${footerHtml()}
+      </div>
+    </body>
+    </html>
+  `
+
+  const adminHtml = `
+    <!DOCTYPE html>
+    <html>
+    <body style="margin:0;padding:20px;background:#f1f5f9;">
+      <div style="max-width:600px;margin:0 auto;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+        ${headerHtml()}
+        <div style="background:#ffffff;padding:32px;">
+          <h1 style="font-family:'Segoe UI',Arial,sans-serif;font-size:22px;color:#0D1B2A;margin:0 0 8px;">
+            Booking Rescheduled by Client
+          </h1>
+          <p style="font-family:'Segoe UI',Arial,sans-serif;font-size:15px;color:#64748B;margin:0 0 8px;">
+            ${booking.booker_name} moved their ${eventType.name}.
+          </p>
+          <p style="font-family:'Segoe UI',Arial,sans-serif;font-size:13px;color:#94A3B8;margin:0 0 24px;">
+            Previously: <s>${previousTime}</s>
+          </p>
+          ${detailsTable(booking, eventType)}
+          ${joinCalloutHtml(booking)}
+          <p style="font-family:'Segoe UI',Arial,sans-serif;font-size:13px;color:#64748B;margin:16px 0 0;">
+            Booking ID: <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;">${booking.id}</code>
+          </p>
+        </div>
+        ${footerHtml()}
+      </div>
+    </body>
+    </html>
+  `
+
+  // Same rule as new bookings: only attach an .ics when the event did not make
+  // it onto the Zoho calendar (otherwise Zoho Mail would show it twice).
+  const attachments = booking.zoho_event_id
+    ? undefined
+    : [
+        {
+          filename: 'invite.ics',
+          content: Buffer.from(generateIcs(booking, eventType)).toString('base64'),
+          content_type: 'text/calendar; method=REQUEST; charset=UTF-8',
+        },
+      ]
+
+  try {
+    await Promise.all([
+      getResend().emails.send({
+        from: `BuildArk Bookings <${FROM}>`,
+        to: booking.booker_email,
+        subject: `Rescheduled: ${eventType.name} with Raz`,
+        html,
+      }),
+      getResend().emails.send({
+        from: `BuildArk Bookings <${FROM}>`,
+        to: ADMIN_EMAIL,
+        subject: `Booking Rescheduled: ${eventType.name} — ${booking.booker_name}`,
+        html: adminHtml,
+        ...(attachments ? { attachments } : {}),
+      }),
+    ])
+  } catch (err) {
+    console.error('[email] sendRescheduleEmails failed:', err)
   }
 }

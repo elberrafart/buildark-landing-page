@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Availability, BlockedDate } from '@/lib/types'
+import { Availability, BlockedDate, BlockedTime } from '@/lib/types'
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
@@ -32,6 +32,18 @@ export default function AvailabilityPage() {
   const [addingBlock, setAddingBlock] = useState(false)
   const [removingId, setRemovingId] = useState<string | null>(null)
 
+  // Blocked time ranges
+  const [blockedTimes, setBlockedTimes] = useState<BlockedTime[]>([])
+  const [btMode, setBtMode] = useState<'date' | 'weekly'>('date')
+  const [btDate, setBtDate] = useState('')
+  const [btDow, setBtDow] = useState(1)
+  const [btStart, setBtStart] = useState('12:00')
+  const [btEnd, setBtEnd] = useState('13:00')
+  const [btReason, setBtReason] = useState('')
+  const [btError, setBtError] = useState('')
+  const [addingBt, setAddingBt] = useState(false)
+  const [removingBtId, setRemovingBtId] = useState<string | null>(null)
+
   useEffect(() => {
     fetchData()
   }, [])
@@ -39,12 +51,14 @@ export default function AvailabilityPage() {
   const fetchData = async () => {
     setLoading(true)
     try {
-      const [availRes, blockedRes] = await Promise.all([
+      const [availRes, blockedRes, btRes] = await Promise.all([
         fetch('/api/admin/availability'),
         fetch('/api/admin/blocked-dates'),
+        fetch('/api/admin/blocked-times'),
       ])
       if (availRes.ok) setAvailability(await availRes.json())
       if (blockedRes.ok) setBlockedDates(await blockedRes.json())
+      if (btRes.ok) setBlockedTimes(await btRes.json())
     } catch (err) {
       console.error(err)
     } finally {
@@ -105,6 +119,60 @@ export default function AvailabilityPage() {
     }
   }
 
+  const addBlockedTime = async () => {
+    setBtError('')
+    if (btMode === 'date' && !btDate) { setBtError('Pick a date.'); return }
+    if (btStart >= btEnd) { setBtError('End time must be after start time.'); return }
+    setAddingBt(true)
+    try {
+      const res = await fetch('/api/admin/blocked-times', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...(btMode === 'date' ? { date: btDate } : { day_of_week: btDow }),
+          start_time: btStart,
+          end_time: btEnd,
+          reason: btReason || undefined,
+        }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) { setBtError(data.error ?? 'Could not add block.'); return }
+      setBlockedTimes((prev) => [...prev, data as BlockedTime])
+      setBtDate('')
+      setBtReason('')
+    } catch (err) {
+      console.error(err)
+      setBtError('Could not add block.')
+    } finally {
+      setAddingBt(false)
+    }
+  }
+
+  const removeBlockedTime = async (id: string) => {
+    setRemovingBtId(id)
+    try {
+      const res = await fetch(`/api/admin/blocked-times?id=${id}`, { method: 'DELETE' })
+      if (res.ok) setBlockedTimes((prev) => prev.filter((bt) => bt.id !== id))
+    } catch (err) {
+      console.error(err)
+    } finally {
+      setRemovingBtId(null)
+    }
+  }
+
+  const describeBlockedTime = (bt: BlockedTime): string => {
+    const fmt = (t: string) => {
+      const [h, m] = t.split(':').map(Number)
+      const ampm = h >= 12 ? 'PM' : 'AM'
+      const hh = h % 12 === 0 ? 12 : h % 12
+      return `${hh}:${String(m).padStart(2, '0')} ${ampm}`
+    }
+    const when = bt.date
+      ? new Date(bt.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+      : `Every ${DAY_NAMES[bt.day_of_week ?? 0]}`
+    return `${when} · ${fmt(bt.start_time)}–${fmt(bt.end_time)}`
+  }
+
   const getAvail = (dow: number): Availability => {
     return availability.find((a) => a.day_of_week === dow) ?? {
       id: '',
@@ -127,7 +195,8 @@ export default function AvailabilityPage() {
     <div className="p-8 max-w-3xl">
       <div className="mb-8">
         <h1 className="font-syne text-2xl font-bold text-navy">Availability</h1>
-        <p className="text-muted text-sm mt-1">Set your weekly hours and block specific dates. Hours are in America/Los_Angeles (PST/PDT).</p>
+        <p className="text-muted text-sm mt-1">Set your weekly hours, block whole dates, or block specific time ranges. All times are America/Los_Angeles (PST/PDT).</p>
+        <p className="text-muted text-xs mt-2">Tip: anything already on your Zoho calendar also blocks those times automatically.</p>
       </div>
 
       {/* Weekly schedule */}
@@ -250,6 +319,105 @@ export default function AvailabilityPage() {
                   className="text-xs text-red-500 hover:text-red-700 font-semibold transition-colors disabled:opacity-50"
                 >
                   {removingId === bd.id ? 'Removing...' : 'Remove'}
+                </button>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+
+      {/* Blocked time ranges */}
+      <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden mt-8">
+        <div className="px-6 py-4 border-b border-gray-100">
+          <h2 className="font-syne font-bold text-navy">Blocked Times</h2>
+          <p className="text-muted text-xs mt-1">Keep part of a day free: a one-off block on a date, or a weekly block like lunch every Tuesday.</p>
+        </div>
+
+        <div className="px-6 py-4 border-b border-gray-50">
+          <div className="flex gap-2 mb-3">
+            {(['date', 'weekly'] as const).map((mode) => (
+              <button
+                key={mode}
+                onClick={() => setBtMode(mode)}
+                className={[
+                  'px-3 py-1.5 text-xs font-semibold rounded-full border transition-colors',
+                  btMode === mode ? 'bg-navy text-white border-navy' : 'bg-white text-muted border-gray-200 hover:border-gray-300',
+                ].join(' ')}
+              >
+                {mode === 'date' ? 'One date' : 'Every week'}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-3 items-end">
+            {btMode === 'date' ? (
+              <div>
+                <label className="block text-xs font-semibold text-muted uppercase tracking-wide mb-1">Date</label>
+                <input
+                  type="date"
+                  value={btDate}
+                  onChange={(e) => setBtDate(e.target.value)}
+                  min={new Date().toISOString().split('T')[0]}
+                  className="border border-gray-200 rounded-lg px-3 py-2 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-teal/40 focus:border-teal"
+                />
+              </div>
+            ) : (
+              <div>
+                <label className="block text-xs font-semibold text-muted uppercase tracking-wide mb-1">Day</label>
+                <select
+                  value={btDow}
+                  onChange={(e) => setBtDow(Number(e.target.value))}
+                  className="border border-gray-200 rounded-lg px-3 py-2 text-sm text-navy bg-white focus:outline-none focus:ring-2 focus:ring-teal/40 focus:border-teal"
+                >
+                  {DAY_NAMES.map((name, i) => <option key={name} value={i}>{name}</option>)}
+                </select>
+              </div>
+            )}
+            <div>
+              <label className="block text-xs font-semibold text-muted uppercase tracking-wide mb-1">From</label>
+              <TimeInput value={btStart} onChange={setBtStart} />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-muted uppercase tracking-wide mb-1">To</label>
+              <TimeInput value={btEnd} onChange={setBtEnd} />
+            </div>
+            <div className="flex-1 min-w-36">
+              <label className="block text-xs font-semibold text-muted uppercase tracking-wide mb-1">Reason (optional)</label>
+              <input
+                type="text"
+                value={btReason}
+                onChange={(e) => setBtReason(e.target.value)}
+                placeholder="e.g. Lunch, site visit"
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-teal/40 focus:border-teal"
+              />
+            </div>
+            <button
+              onClick={addBlockedTime}
+              disabled={addingBt}
+              className="px-4 py-2 bg-teal text-white font-semibold text-sm rounded-lg hover:bg-teal-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {addingBt ? 'Adding...' : 'Block Time'}
+            </button>
+          </div>
+          {btError && <p className="text-xs text-red-600 mt-2">{btError}</p>}
+        </div>
+
+        <div className="divide-y divide-gray-50">
+          {blockedTimes.length === 0 ? (
+            <p className="px-6 py-4 text-muted text-sm">No blocked times.</p>
+          ) : (
+            blockedTimes.map((bt) => (
+              <div key={bt.id} className="flex items-center justify-between px-6 py-3">
+                <div>
+                  <span className="text-sm font-medium text-navy">{describeBlockedTime(bt)}</span>
+                  {bt.reason && <span className="ml-2 text-xs text-muted">— {bt.reason}</span>}
+                  {!bt.date && <span className="ml-2 text-[10px] uppercase tracking-wide text-teal-dark bg-teal-light px-1.5 py-0.5 rounded">weekly</span>}
+                </div>
+                <button
+                  onClick={() => removeBlockedTime(bt.id)}
+                  disabled={removingBtId === bt.id}
+                  className="text-xs text-red-500 hover:text-red-700 font-semibold transition-colors disabled:opacity-50"
+                >
+                  {removingBtId === bt.id ? 'Removing...' : 'Remove'}
                 </button>
               </div>
             ))

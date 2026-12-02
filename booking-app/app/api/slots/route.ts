@@ -8,6 +8,7 @@ export async function GET(request: NextRequest) {
   const eventTypeId = searchParams.get('eventTypeId')
   const date = searchParams.get('date')
   const timezone = searchParams.get('timezone')
+  const ignoreBookingId = searchParams.get('ignoreBookingId') ?? undefined
 
   if (!eventTypeId || !date || !timezone) {
     return NextResponse.json(
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const slots = await generateSlots({ eventTypeId, date, timezone })
+    const slots = await generateSlots({ eventTypeId, date, timezone, ignoreBookingId })
     return NextResponse.json({ slots })
   } catch (err) {
     console.error('[api/slots] Error:', err)

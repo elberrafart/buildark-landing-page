@@ -4,7 +4,8 @@ import {
   getEventTypeById,
   getAvailability,
   isDateBlocked,
-  getBookingsForDate,
+  getBlockedTimes,
+  getBookingsInRange,
 } from './store'
 import { getZohoBusyTimes } from './zoho'
 import { getTokens } from './token-store'
@@ -22,6 +23,8 @@ export async function generateSlots(params: {
   eventTypeId: string
   date: string // YYYY-MM-DD
   timezone: string
+  /** When rescheduling, the booking being moved must not block its own new slot. */
+  ignoreBookingId?: string
 }): Promise<TimeSlot[]> {
   const { eventTypeId, date, timezone } = params
 
@@ -57,15 +60,33 @@ export async function generateSlots(params: {
   const windowStartUTC = fromZonedTime(windowStartLocal, AVAILABILITY_TZ)
   const windowEndUTC = fromZonedTime(windowEndLocal, AVAILABILITY_TZ)
 
-  // 5. Load existing bookings for that date (confirmed only)
-  const bookings = await getBookingsForDate(date)
-  const confirmedBookings = bookings.filter((b) => b.status === 'confirmed')
+  // 5. Load confirmed bookings that overlap the day's window (with a margin for buffers)
+  const confirmedBookings = (
+    await getBookingsInRange(
+      addMinutes(windowStartUTC, -(buffer_before_minutes + 60)).toISOString(),
+      addMinutes(windowEndUTC, buffer_after_minutes + 60).toISOString()
+    )
+  ).filter((b) => b.id !== params.ignoreBookingId)
 
   // Busy windows from bookings (expand by buffer)
   const busyWindows: Array<{ start: Date; end: Date }> = confirmedBookings.map((b) => ({
     start: addMinutes(parseISO(b.start_time), -buffer_before_minutes),
     end: addMinutes(parseISO(b.end_time), buffer_after_minutes),
   }))
+
+  // 5b. Raz's blocked times: one-off (by date) or weekly (by day of week), in LA time.
+  //     No buffer is applied: a block means "not before this / not after this".
+  const blockedTimes = await getBlockedTimes()
+  for (const bt of blockedTimes) {
+    const applies = bt.date ? bt.date === date : bt.day_of_week === dayOfWeek
+    if (!applies) continue
+    const [bh, bm] = bt.start_time.split(':').map(Number)
+    const [eh, em] = bt.end_time.split(':').map(Number)
+    busyWindows.push({
+      start: fromZonedTime(new Date(year, month - 1, day, bh, bm, 0), AVAILABILITY_TZ),
+      end: fromZonedTime(new Date(year, month - 1, day, eh, em, 0), AVAILABILITY_TZ),
+    })
+  }
 
   // 6. Try to load Zoho busy times
   try {
@@ -123,4 +144,29 @@ export async function generateSlots(params: {
   }
 
   return slots
+}
+
+/**
+ * Server-side check that a requested slot is one the app would actually offer:
+ * inside working hours, not blocked, not already booked, not in the past.
+ */
+export async function isSlotAvailable(params: {
+  eventTypeId: string
+  start: string // ISO8601 UTC
+  end: string   // ISO8601 UTC
+  ignoreBookingId?: string
+}): Promise<boolean> {
+  const startDate = parseISO(params.start)
+  if (isNaN(startDate.getTime()) || isNaN(parseISO(params.end).getTime())) return false
+  // The slot's calendar date in the availability timezone
+  const date = formatTz(toZonedTime(startDate, AVAILABILITY_TZ), 'yyyy-MM-dd', { timeZone: AVAILABILITY_TZ })
+  const slots = await generateSlots({
+    eventTypeId: params.eventTypeId,
+    date,
+    timezone: AVAILABILITY_TZ,
+    ignoreBookingId: params.ignoreBookingId,
+  })
+  const startMs = startDate.getTime()
+  const endMs = parseISO(params.end).getTime()
+  return slots.some((s) => parseISO(s.start).getTime() === startMs && parseISO(s.end).getTime() === endMs)
 }

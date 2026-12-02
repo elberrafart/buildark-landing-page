@@ -82,6 +82,7 @@ export async function getZohoBusyTimes(
         Authorization: `Zoho-oauthtoken ${accessToken}`,
         'Content-Type': 'application/json',
       },
+      cache: 'no-store',
     })
 
     if (!res.ok) {
@@ -125,6 +126,7 @@ export async function createZohoEvent(params: {
   end: string
   description: string
   attendeeEmail: string
+  attendeeName?: string
   timezone: string
 }): Promise<{ eventId: string; meetLink?: string }> {
   const accessToken = await getAccessToken()
@@ -133,7 +135,7 @@ export async function createZohoEvent(params: {
   const toZohoDate = (iso: string) =>
     iso.replace(/\.\d{3}Z$/, 'Z').replace(/-/g, '').replace(/:/g, '')
 
-  const eventData = {
+  const baseEvent = {
     title: params.title,
     dateandtime: {
       start: toZohoDate(params.start),
@@ -141,14 +143,35 @@ export async function createZohoEvent(params: {
       timezone: params.timezone,
     },
     description: params.description,
-    attendees: [{ email: params.attendeeEmail }],
+    attendees: [{ email: params.attendeeEmail, attendance: 1 }],
+    reminders: [{ action: 'email', minutes: 60 }],
   }
 
+  // First try with a Zoho Meeting attached (conference: zmeeting). If Zoho
+  // rejects that (usually a missing ZohoMeeting scope on the OAuth grant),
+  // fall back to a plain event so the booking still lands on the calendar.
+  let data = await postEvent(params.calendarId, accessToken, { ...baseEvent, conference: 'zmeeting' })
+  if (!data.ok) {
+    console.error('[zoho] createEvent with Zoho Meeting failed, retrying without conference:', data.text.slice(0, 300))
+    data = await postEvent(params.calendarId, accessToken, baseEvent)
+    if (!data.ok) throw new Error(`Zoho createEvent failed: ${data.text}`)
+  }
+
+  const event = data.json.events?.[0] ?? data.json
+  console.log('[zoho] createEvent response:', JSON.stringify(event).slice(0, 600))
+  return { eventId: event.uid ?? '', meetLink: extractMeetLink(event) }
+}
+
+async function postEvent(
+  calendarId: string,
+  accessToken: string,
+  eventData: Record<string, unknown>
+): Promise<{ ok: boolean; text: string; json: Record<string, any> }> {
   // Zoho Calendar API requires form-encoded body with eventdata as a JSON string
   const formBody = new URLSearchParams()
   formBody.append('eventdata', JSON.stringify(eventData))
 
-  const res = await fetch(`${ZOHO_API_BASE}/calendars/${params.calendarId}/events`, {
+  const res = await fetch(`${ZOHO_API_BASE}/calendars/${calendarId}/events`, {
     method: 'POST',
     headers: {
       Authorization: `Zoho-oauthtoken ${accessToken}`,
@@ -156,79 +179,28 @@ export async function createZohoEvent(params: {
     },
     body: formBody.toString(),
   })
-
-  if (!res.ok) {
-    const text = await res.text()
-    throw new Error(`Zoho createEvent failed: ${text}`)
-  }
-
-  const data = await res.json()
-  console.log('[zoho] createEvent response:', JSON.stringify(data).slice(0, 500))
-  const event = data.events?.[0] ?? data
-  const eventId = event.uid ?? ''
-  // Zoho may return meeting URL under various field names
-  const meetLink =
-    event.online_meeting?.url ??
-    event.online_meeting?.joinUrl ??
-    event.onlinemeeting?.url ??
-    event.onlinemeeting?.joinUrl ??
-    event.meeting_url ??
-    undefined
-
-  return { eventId, meetLink }
+  const text = await res.text()
+  let json: Record<string, any> = {}
+  try { json = JSON.parse(text) } catch { /* non-JSON error body */ }
+  return { ok: res.ok, text, json }
 }
 
-export async function createZohoMeeting(params: {
-  title: string
-  start: string // ISO8601
-  end: string   // ISO8601
-  timezone: string
-}): Promise<string | undefined> {
-  try {
-    const accessToken = await getAccessToken()
+/**
+ * The join link for the Zoho Meeting attached to a calendar event. Zoho returns
+ * the organizer's start link under meetinglink/meeting_link; attendees join with
+ * https://meeting.zoho.com/join?key=<meeting id>.
+ */
+function extractMeetLink(event: Record<string, any>): string | undefined {
+  const md = event.conference_data?.meetingdata ?? event.app_data?.meetingdata ?? {}
+  const key: string | undefined =
+    md.meeting_id ?? md.zoho_meeting_id ?? md.meetingKey ?? md.meeting_key ?? undefined
+  if (key) return `https://meeting.zoho.com/join?key=${key}`
 
-    // Zoho Meeting API uses epoch milliseconds
-    const startMs = new Date(params.start).getTime()
-    const endMs = new Date(params.end).getTime()
-    const durationMs = endMs - startMs
-    const durationMins = Math.round(durationMs / 60000)
-
-    const body = JSON.stringify({
-      topic: params.title,
-      agenda: params.title,
-      duration: durationMins,
-      startTime: startMs,
-      timezone: params.timezone,
-      type: 1, // scheduled meeting
-    })
-
-    const res = await fetch('https://meeting.zoho.com/api/v1/sessions.json', {
-      method: 'POST',
-      headers: {
-        Authorization: `Zoho-oauthtoken ${accessToken}`,
-        'Content-Type': 'application/json',
-      },
-      body,
-    })
-
-    if (!res.ok) {
-      const text = await res.text()
-      console.error('[zoho] createMeeting failed:', res.status, text.slice(0, 200))
-      return undefined
-    }
-
-    const data = await res.json()
-    console.log('[zoho] createMeeting response:', JSON.stringify(data).slice(0, 300))
-
-    // Extract join URL from response
-    const meeting = data.sessions?.[0] ?? data.session ?? data
-    return meeting?.joinUrl ?? meeting?.join_url ?? meeting?.meetingKey
-      ? `https://meeting.zoho.com/meeting/join/${meeting.meetingKey ?? meeting.id}`
-      : undefined
-  } catch (err) {
-    console.error('[zoho] createZohoMeeting error:', err)
-    return undefined
-  }
+  const link: string | undefined = md.meeting_link ?? md.meetinglink ?? md.joinLink ?? md.join_link
+  if (!link) return undefined
+  // Turn a start link (meeting-start?key=123) into a join link when possible.
+  const m = String(link).match(/[?&]key=(\d+)/)
+  return m ? `https://meeting.zoho.com/join?key=${m[1]}` : String(link)
 }
 
 export async function deleteZohoEvent(calendarId: string, eventId: string): Promise<void> {
@@ -238,6 +210,7 @@ export async function deleteZohoEvent(calendarId: string, eventId: string): Prom
     // Zoho requires the event's current etag on delete.
     const getRes = await fetch(`${ZOHO_API_BASE}/calendars/${calendarId}/events/${eventId}`, {
       headers: { Authorization: `Zoho-oauthtoken ${accessToken}` },
+      cache: 'no-store',
     })
     if (!getRes.ok) {
       console.error('[zoho] Could not load event before delete:', getRes.status, await getRes.text())
@@ -269,6 +242,7 @@ export async function listCalendars(): Promise<Array<{ id: string; name: string 
     headers: {
       Authorization: `Zoho-oauthtoken ${accessToken}`,
     },
+    cache: 'no-store',
   })
 
   if (!res.ok) {
@@ -289,7 +263,7 @@ export async function buildZohoAuthUrl(): Promise<string> {
   const params = new URLSearchParams({
     response_type: 'code',
     client_id: process.env.ZOHO_CLIENT_ID ?? '',
-    scope: 'ZohoCalendar.event.ALL,ZohoCalendar.calendar.READ,ZohoMeeting.meeting.CREATE,ZohoMeeting.meeting.READ',
+    scope: 'ZohoCalendar.event.ALL,ZohoCalendar.calendar.READ,ZohoMeeting.meeting.ALL',
     redirect_uri: process.env.ZOHO_REDIRECT_URI ?? '',
     access_type: 'offline',
     prompt: 'consent', // forces Zoho to always return a refresh_token
