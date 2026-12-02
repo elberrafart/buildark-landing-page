@@ -101,6 +101,9 @@ export default function ConfirmPage() {
       }
 
       const booking = await res.json()
+      // Keep a copy for the success page: the server store is per-instance,
+      // so a fetch by id can miss on a different serverless instance.
+      try { sessionStorage.setItem('lastBooking', JSON.stringify(booking)) } catch { /* ignore */ }
       router.push(`/${slug}/success?bookingId=${booking.id}`)
     } catch {
       setError('An unexpected error occurred. Please try again.')

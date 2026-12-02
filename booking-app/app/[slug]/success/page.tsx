@@ -52,6 +52,14 @@ export default function SuccessPage() {
           const bookingRes = await fetch(`/api/public/bookings/${bookingId}`)
           if (bookingRes.ok) {
             setBooking(await bookingRes.json())
+          } else {
+            try {
+              const cached = sessionStorage.getItem('lastBooking')
+              if (cached) {
+                const b = JSON.parse(cached) as Booking
+                if (b.id === bookingId) setBooking(b)
+              }
+            } catch { /* ignore */ }
           }
         }
       } catch (err) {

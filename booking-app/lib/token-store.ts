@@ -32,7 +32,28 @@ export async function getTokens(): Promise<ZohoTokens | null> {
     return tokens
   }
 
+  // 4. Fall back to the env vars baked into this deployment. The refresh token is
+  //    long-lived, so even a stale access token here is enough to reconnect.
+  const fromEnv = readTokensFromEnv()
+  if (fromEnv) {
+    memoryCache = fromEnv
+    return fromEnv
+  }
+
   return null
+}
+
+function readTokensFromEnv(): ZohoTokens | null {
+  const access_token = process.env.ZOHO_ACCESS_TOKEN
+  const refresh_token = process.env.ZOHO_REFRESH_TOKEN
+  if (!access_token || !refresh_token) return null
+  return {
+    access_token,
+    refresh_token,
+    // Unknown age: default to "expired" so the first use refreshes it.
+    expires_at: process.env.ZOHO_TOKEN_EXPIRES_AT ?? new Date(0).toISOString(),
+    calendar_id: process.env.ZOHO_CALENDAR_ID,
+  }
 }
 
 async function readTokensFromVercelApi(): Promise<ZohoTokens | null> {
@@ -47,7 +68,10 @@ async function readTokensFromVercelApi(): Promise<ZohoTokens | null> {
     const listRes = await fetch(`https://api.vercel.com/v9/projects/${projectId}/env${teamQ}`, {
       headers: { Authorization: `Bearer ${vercelToken}` },
     })
-    if (!listRes.ok) return null
+    if (!listRes.ok) {
+      console.warn(`[token-store] Vercel API env read failed (${listRes.status}); falling back to deployment env vars`)
+      return null
+    }
 
     const listData = await listRes.json()
     const envVars: Array<{ id: string; key: string }> = listData.envs ?? []

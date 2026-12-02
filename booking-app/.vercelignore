@@ -1,0 +1,5 @@
+.env.local
+.env*.local
+.zoho-tokens.json
+node_modules
+.next

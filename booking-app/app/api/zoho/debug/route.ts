@@ -1,8 +1,17 @@
-import { NextResponse } from 'next/server'
+export const dynamic = 'force-dynamic'
+
+import { NextRequest, NextResponse } from 'next/server'
 import { getTokens } from '@/lib/token-store'
 import { createZohoEvent, listCalendars } from '@/lib/zoho'
+import { verifySessionToken } from '@/lib/auth'
 
-export async function GET() {
+// Admin-only. Pass ?createEvent=1 to also write a test event to the calendar.
+export async function GET(request: NextRequest) {
+  const cookie = request.cookies.get('admin_session')
+  if (!cookie?.value || !verifySessionToken(cookie.value)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+  const wantEvent = new URL(request.url).searchParams.get('createEvent') === '1'
   const diag: Record<string, unknown> = {}
 
   // Test getTokens
@@ -27,8 +36,8 @@ export async function GET() {
     diag.listCalendarsError = String(err)
   }
 
-  // Test createZohoEvent
-  if (calendarId) {
+  // Test createZohoEvent (opt-in)
+  if (calendarId && wantEvent) {
     try {
       const tomorrow = new Date(Date.now() + 86400000)
       const start = new Date(tomorrow.setHours(14, 0, 0, 0)).toISOString()
