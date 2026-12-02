@@ -1,3 +1,6 @@
+// Event types come from the database, so this page must render per request.
+export const dynamic = 'force-dynamic'
+
 import Link from 'next/link'
 import { getEventTypes } from '@/lib/store'
 import { EventType } from '@/lib/types'
