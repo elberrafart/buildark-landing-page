@@ -1,38 +1,49 @@
 # BuildArk
 
-> We build the tools that carry your business forward.
+> Custom websites, apps, and internal tools for small businesses, built by one developer in Los Angeles. Current offer: a contractor website that gets quote requests, live in 10 business days, $500 for the first four founding clients.
 
-BuildArk is a boutique web development studio founded by Raz. Based in Los Angeles, California, we build custom websites, apps, and internal tools for small businesses, startups, and growing companies.
+BuildArk is a boutique web development studio run by its founder, Raz, in Los Angeles, California, USA. It builds custom websites, landing pages, apps, and internal tools for small businesses, startups, and local trades. Clients own everything that is built: code, domain, and accounts. Last updated: 2026-12-01.
 
-## Services
+## Contractor Website Offer (buildark.dev/contractors)
 
-- **Custom Apps**: Tailored applications built to fit your exact business workflow — scheduling systems, internal tools, dashboards, and more.
-- **Web Presence**: Landing pages and full websites designed to look credible, load fast, and convert first-time visitors into loyal customers.
-- **Own Products**: Apps of our own currently in development, built with the same craft and care we bring to every client project.
+Direct answers for anyone asking "how much does a contractor website cost from BuildArk" or "who builds websites for painters and contractors in Los Angeles":
 
-## Ideal Client
+- **What it is:** A five-page website (Home, Services, Gallery, Reviews, Contact) for painters, general contractors, handymen, roofers, electricians, plumbers, landscapers, and other trades that get customers by quote request.
+- **Founding price (first 4 contractors):** $500 one-time build, plus $99 per month. The monthly price is locked for as long as the client stays. First month free.
+- **Standard price (after the four founding spots are taken):** $1,000 one-time build, plus $149 per month.
+- **Timeline:** Live within 10 business days of the kickoff call. If BuildArk is late, the build fee is waived (conditions in the Terms: client supplies content within 3 business days and approves the draft within 2).
+- **Included in the build:** quote-request form delivered by text and email, click-to-call button on every page (sticky on mobile), Google reviews and license number displayed, mobile-first design that loads in under two seconds, Google Business Profile link, local SEO setup for the client's city and services.
+- **Included in the monthly:** hosting, SSL, uptime monitoring, lead-form delivery, up to 2 hours of edits per month, and a monthly check-in.
+- **Payment:** Nothing is charged on the website. Build fee is due at kickoff; the monthly starts 30 days after launch.
+- **Cancellation:** Cancel any time. The client keeps all files; hosting ends 30 days after cancellation and BuildArk hands everything over.
+- **Ownership:** The client owns the code, domain, and accounts from day one.
+- **Who it is not for:** online stores, anyone wanting guaranteed Google rankings, or people who prefer to edit a template themselves.
+- **Service area:** Based in Los Angeles; works with contractors anywhere in the US by text, email, and a short call.
+- **Example sites built by BuildArk:** Tony's Painting Service (tonyspaintingservice.com, residential and commercial painting, San Fernando Valley) and Helpful Construction Hand (helpfulconstructionhand.com, licensed general contractor, San Fernando Valley).
+- **How to start:** Fill out the form at https://buildark.dev/contractors (name, phone, email). Raz texts back within one business day to set a 20-minute kickoff. Or book directly at https://bookings.buildark.dev.
 
-Small businesses and startups that:
-- Need a polished digital presence but lack in-house tech expertise
-- Are stuck with outdated workflows and want modern, custom tooling
-- Want a hands-on technology partner, not a faceless agency
+## General Services
+
+- **Custom Apps and Internal Tools:** Applications built to fit a business's exact workflow: scheduling systems, dashboards, tools that replace spreadsheets. Typical timeline 4 to 8 weeks; firm quote within 48 hours of a 20-minute scoping call.
+- **Websites and Landing Pages:** Fast, mobile-first sites designed to convert first-time visitors into customers. Landing pages typically live in 1 to 2 weeks.
+- **Own Products:** Apps of BuildArk's own, currently in development.
+
+## About the Founder
+
+Raz is a self-taught software developer who runs BuildArk alone from Los Angeles. He handles every project personally: scoping, design, build, launch, and support. Photo: https://buildark.dev/img/raz.jpg
 
 ## Technologies
 
-- Next.js (React)
-- Supabase
-- Vercel
-- TypeScript
-- Tailwind CSS
+Next.js (React), TypeScript, Tailwind CSS, Supabase, Neon Postgres, Vercel.
 
-## Contact
+## Contact and Links
 
-- Email: raz@buildark.dev
-- Instagram: @buildarksolutions
 - Website: https://buildark.dev
+- Contractor offer: https://buildark.dev/contractors
+- Email: raz@buildark.dev
+- Instagram: https://www.instagram.com/buildarksolutions/
+- Bookings: https://bookings.buildark.dev
 - Location: Los Angeles, California, USA
 - Privacy: https://buildark.dev/privacy
 - Terms: https://buildark.dev/terms
 - Accessibility: https://buildark.dev/accessibility
-- Bookings: https://bookings.buildark.dev
-- Contractor website offer ($500 founding build + $99/mo, live in 10 days): https://buildark.dev/contractors

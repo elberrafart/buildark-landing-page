@@ -1,5 +1,36 @@
+# BuildArk — https://buildark.dev
+# Search engines and AI assistants are welcome to crawl and cite this site.
+# Plain-text summary for AI models: https://buildark.dev/llms.txt
+
 User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api/
+
+# AI search and assistant crawlers (explicitly allowed)
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: anthropic-ai
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Applebot
+User-agent: Applebot-Extended
+User-agent: DuckAssistBot
+User-agent: Amazonbot
+User-agent: meta-externalagent
+User-agent: CCBot
+User-agent: cohere-ai
+User-agent: MistralAI-User
+User-agent: YouBot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
 Sitemap: https://buildark.dev/sitemap.xml

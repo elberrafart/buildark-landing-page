@@ -15,19 +15,105 @@
   <meta property="og:description" content="Five pages, quote form to your phone, click-to-call, your reviews. Founding price for the first four contractors: $500 build + $99/mo, first month free." />
   <meta property="og:url" content="https://buildark.dev/contractors" />
   <meta property="og:image" content="https://buildark.dev/img/tonys-desktop.jpg" />
+  <meta property="og:image:alt" content="Tony's Painting Service website, built by BuildArk" />
+  <meta property="og:locale" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="A contractor website that gets you quote requests. Live in 10 days. $500." />
+  <meta name="twitter:description" content="Five pages, quote form to your phone, click-to-call, your reviews. Founding price for the first four contractors: $500 build + $99/mo." />
+  <meta name="twitter:image" content="https://buildark.dev/img/tonys-desktop.jpg" />
+  <meta name="author" content="Raz, BuildArk" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Service",
-    "name": "Contractor Website Build",
-    "serviceType": "Web Design for Contractors",
-    "provider": { "@id": "https://buildark.dev/#organization" },
-    "areaServed": "US",
-    "description": "Five-page website for painters, contractors and trades with quote-request form, click-to-call, reviews and license display. Live within 10 business days of kickoff.",
-    "offers": [
-      { "@type": "Offer", "name": "Founding client build (first 4)", "price": "500", "priceCurrency": "USD", "description": "One-time build. Plus $99/month hosting, updates and support, first month free, price locked." },
-      { "@type": "Offer", "name": "Standard build", "price": "1000", "priceCurrency": "USD", "description": "One-time build. Plus $149/month hosting, updates and support." }
+    "@graph": [
+      {
+        "@type": "ProfessionalService",
+        "@id": "https://buildark.dev/#organization",
+        "name": "BuildArk",
+        "url": "https://buildark.dev/",
+        "logo": "https://buildark.dev/buildarklogo.png",
+        "email": "raz@buildark.dev",
+        "address": { "@type": "PostalAddress", "addressLocality": "Los Angeles", "addressRegion": "CA", "addressCountry": "US" },
+        "founder": { "@id": "https://buildark.dev/#raz" },
+        "sameAs": ["https://www.instagram.com/buildarksolutions/"]
+      },
+      {
+        "@type": "Person",
+        "@id": "https://buildark.dev/#raz",
+        "name": "Raz",
+        "jobTitle": "Founder and developer",
+        "image": "https://buildark.dev/img/raz.jpg",
+        "email": "raz@buildark.dev",
+        "worksFor": { "@id": "https://buildark.dev/#organization" },
+        "address": { "@type": "PostalAddress", "addressLocality": "Los Angeles", "addressRegion": "CA", "addressCountry": "US" },
+        "description": "Self-taught software developer who runs BuildArk alone from Los Angeles and personally builds and supports every client website.",
+        "knowsAbout": ["Contractor websites", "Local SEO for trades", "Web design for small businesses", "Lead-generation websites"]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://buildark.dev/contractors#webpage",
+        "url": "https://buildark.dev/contractors",
+        "name": "Contractor Websites That Get Quote Requests — Live in 10 Days, $500 | BuildArk",
+        "description": "A 5-page website for painters, contractors and trades: quote form to your phone, click-to-call, your reviews and license. Live in 10 business days. Founding price $500 + $99/mo for the first four.",
+        "isPartOf": { "@type": "WebSite", "name": "BuildArk", "url": "https://buildark.dev/" },
+        "about": { "@id": "https://buildark.dev/contractors#service" },
+        "author": { "@id": "https://buildark.dev/#raz" },
+        "primaryImageOfPage": { "@type": "ImageObject", "url": "https://buildark.dev/img/tonys-desktop.jpg" },
+        "datePublished": "2026-12-01",
+        "dateModified": "2026-12-01",
+        "inLanguage": "en-US"
+      },
+      {
+        "@type": "Service",
+        "@id": "https://buildark.dev/contractors#service",
+        "name": "Contractor Website Build",
+        "serviceType": "Web Design for Contractors and Trades",
+        "url": "https://buildark.dev/contractors",
+        "image": "https://buildark.dev/img/tonys-desktop.jpg",
+        "provider": { "@id": "https://buildark.dev/#organization" },
+        "areaServed": [
+          { "@type": "City", "name": "Los Angeles" },
+          { "@type": "Country", "name": "United States" }
+        ],
+        "audience": { "@type": "BusinessAudience", "name": "Painters, general contractors, handymen, roofers, electricians, plumbers, landscapers and other trades" },
+        "description": "Five-page website (Home, Services, Gallery, Reviews, Contact) for painters, contractors and trades. Quote-request form delivered to the owner's phone by text and email, click-to-call on every page, Google reviews and license number displayed, mobile-first, linked to Google Business Profile. Live within 10 business days of kickoff or the build fee is waived. Client owns the code, domain and accounts.",
+        "termsOfService": "https://buildark.dev/terms",
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Founding client build (first 4 contractors)",
+            "price": "500",
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/LimitedAvailability",
+            "url": "https://buildark.dev/contractors#claim",
+            "description": "One-time $500 build. Plus $99 per month for hosting, SSL, uptime monitoring, lead delivery, up to 2 hours of edits and a monthly check-in. First month free. Monthly price locked for life. Nothing charged until kickoff."
+          },
+          {
+            "@type": "Offer",
+            "name": "Standard build",
+            "price": "1000",
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/InStock",
+            "url": "https://buildark.dev/contractors#claim",
+            "description": "One-time $1,000 build. Plus $149 per month for hosting, SSL, uptime monitoring, lead delivery, up to 2 hours of edits and a monthly check-in. Starts when the four founding spots are taken."
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://buildark.dev/contractors#faq",
+        "mainEntity": [
+          { "@type": "Question", "name": "How much does a contractor website cost from BuildArk?", "acceptedAnswer": { "@type": "Answer", "text": "The founding price for the first four contractors is a $500 one-time build plus $99 a month, with the first month free and the monthly locked for life. After those four spots are taken, the standard price is a $1,000 build plus $149 a month. Nothing is charged until the kickoff call." } },
+          { "@type": "Question", "name": "How long does it take to build a contractor website?", "acceptedAnswer": { "@type": "Answer", "text": "The site is live within 10 business days of the kickoff call. If BuildArk misses that date, the build fee is waived. The client's part is about an hour in total: one 20-minute call, then sending photos, a license number and reviews by text." } },
+          { "@type": "Question", "name": "Why is the founding price so low?", "acceptedAnswer": { "@type": "Answer", "text": "BuildArk is building a track record in the trades. Four contractor sites it can show the next client are worth more than the extra $500 each. In exchange for the founding price, the client gives a review and permission to show the site on buildark.dev. After four, the price is $1,000." } },
+          { "@type": "Question", "name": "What does the contractor have to do?", "acceptedAnswer": { "@type": "Answer", "text": "One 20-minute call, then send photos of the work, the license number, and the Google reviews the contractor is proudest of. Text is fine. BuildArk handles everything else, including the domain if there isn't one." } },
+          { "@type": "Question", "name": "What's in the monthly fee, and what happens on cancellation?", "acceptedAnswer": { "@type": "Answer", "text": "The monthly covers hosting, SSL, uptime monitoring, quote-form delivery, up to two hours of edits a month, and a monthly check-in. Cancel any time. The client keeps all the files and BuildArk hands them over; hosting ends 30 days after cancellation." } },
+          { "@type": "Question", "name": "Does the contractor own the website?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The code, the domain, and the accounts are all in the client's name from day one. If they ever leave, they take everything." } },
+          { "@type": "Question", "name": "Will the website get to the top of Google?", "acceptedAnswer": { "@type": "Answer", "text": "The site is fast, mobile-friendly, linked to the Google Business Profile, and written with the client's city and services so Google understands what they do. That is the foundation. Rankings depend on reviews, competition and time, and BuildArk does not promise a position." } },
+          { "@type": "Question", "name": "Can pages or features be added later?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Small additions usually fit in the monthly edit hours. Bigger things, like online booking or a customer portal, get a separate quote." } },
+          { "@type": "Question", "name": "Does BuildArk work with contractors outside Los Angeles?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Everything happens by text, email, and a short call, so location doesn't matter. The example sites are in the San Fernando Valley because that's where BuildArk started." } }
+        ]
+      }
     ]
   }
   </script>
@@ -153,6 +239,10 @@
     .fit ul { padding-left: 1.1rem; color: var(--muted); font-size: 0.92rem; display: grid; gap: 0.35rem; }
 
     .faq { max-width: 720px; margin: 0 auto; }
+    .glance { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem 1.5rem; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 1.1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.92rem; }
+    .glance div { display: flex; gap: 0.5rem; align-items: baseline; }
+    .glance dt { font-weight: 700; white-space: nowrap; }
+    .glance dd { color: var(--muted); }
     details { border-bottom: 1px solid var(--border); padding: 0.9rem 0; }
     summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
     summary::-webkit-details-marker { display: none; }
@@ -178,7 +268,7 @@
       .sticky { display: block; }
       body { padding-bottom: 4.5rem; }
     }
-    @media (max-width: 520px) { .includes, .steps, .row2 { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) { .includes, .steps, .row2, .glance { grid-template-columns: 1fr; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.001ms !important; scroll-behavior: auto !important; } }
   </style>
 </head>
@@ -345,6 +435,19 @@
 <section class="band alt" aria-labelledby="faqh">
   <div class="wrap faq">
     <h2 class="section-title" id="faqh">Straight answers</h2>
+    <p class="section-sub">The whole offer in one place.</p>
+    <dl class="glance" aria-label="Offer at a glance">
+      <div><dt>Founding price</dt><dd>$500 build + $99/mo, first 4 contractors, first month free, locked for life</dd></div>
+      <div><dt>Standard price</dt><dd>$1,000 build + $149/mo</dd></div>
+      <div><dt>Timeline</dt><dd>Live in 10 business days of kickoff, or the build is free</dd></div>
+      <div><dt>You get</dt><dd>5 pages, quote form to your phone, click-to-call, reviews &amp; license, mobile-first</dd></div>
+      <div><dt>Monthly covers</dt><dd>Hosting, SSL, uptime, lead delivery, 2 hrs of edits, monthly check-in</dd></div>
+      <div><dt>Ownership</dt><dd>You own the code, domain and accounts from day one</dd></div>
+      <div><dt>Cancel</dt><dd>Any time. Keep the files; hosting ends 30 days later</dd></div>
+      <div><dt>Where</dt><dd>Los Angeles based, works with contractors anywhere in the US</dd></div>
+    </dl>
+    <details><summary>How much does a contractor website cost?</summary><p>Founding price for the first four contractors: $500 build plus $99 a month, first month free, monthly locked for life. After those four, it's a $1,000 build plus $149 a month. Nothing is charged until kickoff.</p></details>
+    <details><summary>How long does it take?</summary><p>Live within 10 business days of the kickoff call. If I miss that date, the build fee is waived. Your part is about an hour total: a 20-minute call, then photos, license number and reviews by text.</p></details>
     <details><summary>Why is the founding price so low?</summary><p>Because I'm building a track record in your trade and four sites I can show the next contractor are worth more to me than the extra $500 each. The trade is simple: you get the site at cost, I get a review and the right to show it here. After four, it's $1,000.</p></details>
     <details><summary>What do I actually have to do?</summary><p>One 20-minute call, then send me photos of your work, your license number, and the Google reviews you're proudest of. Text is fine. I handle everything else, including the domain if you don't have one.</p></details>
     <details><summary>What's in the monthly, and what if I cancel?</summary><p>Hosting, SSL, uptime monitoring, your quote form delivery, up to two hours of edits a month, and a monthly check-in. Cancel any time. You keep all the files and I'll hand them over; hosting ends 30 days after you cancel.</p></details>
