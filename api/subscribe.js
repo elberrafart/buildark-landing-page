@@ -1,9 +1,9 @@
 import { addToWaitlist, INTENTS } from '../lib/db.js';
 
 const INTENT_LABEL = {
-  signup: 'Keep me posted',
-  preorder: 'Reserve a build slot',
-  when_can_i_buy: 'When can I start?',
+  signup: 'Send me the details',
+  preorder: 'Claim a founding spot',
+  when_can_i_buy: 'Call me first',
 };
 
 export default async function handler(req, res) {
@@ -15,6 +15,8 @@ export default async function handler(req, res) {
 
   const email = String(body.email || '').trim().toLowerCase();
   const name = String(body.name || '').trim().slice(0, 120) || null;
+  const phone = String(body.phone || '').replace(/[^\d+() .-]/g, '').trim().slice(0, 32) || null;
+  const business = String(body.business || '').trim().slice(0, 160) || null;
   const note = String(body.note || '').trim().slice(0, 2000) || null;
   const intent = INTENTS.includes(body.intent) ? body.intent : 'signup';
 
@@ -24,7 +26,7 @@ export default async function handler(req, res) {
 
   let row;
   try {
-    row = await addToWaitlist({ email, name, intent, note, source: req.headers.referer || 'early-access' });
+    row = await addToWaitlist({ email, name, phone, business, intent, note, source: req.headers.referer || 'contractors' });
   } catch (err) {
     console.error('waitlist insert failed:', err);
     return res.status(500).json({ error: "Couldn't save that. Please try again or email raz@buildark.dev." });
@@ -41,20 +43,23 @@ export default async function handler(req, res) {
     }).then(r => { if (!r.ok) r.text().then(t => console.error('Resend failed:', r.status, t)); })
       .catch(err => console.error('Resend error:', err));
 
-    const tasks = [
-      send({
-        from: 'BuildArk Early Access <raz@buildark.dev>',
+    const tasks = [];
+    if (row.inserted || row.upgraded) tasks.push(send({
+        from: 'BuildArk Leads <raz@buildark.dev>',
         to: ['raz@buildark.dev'],
-        subject: `[Early access] ${INTENT_LABEL[intent]} — ${email}`,
-        text: `New early-access ${row.inserted ? 'signup' : 'update'}\n\nEmail: ${email}\nName: ${name || '—'}\nIntent: ${INTENT_LABEL[intent]}\nNote: ${note || '—'}\n\nDashboard: https://buildark.dev/admin`,
-      }),
-    ];
-    if (row.inserted) {
+        subject: `[Contractors] ${INTENT_LABEL[intent]} — ${business || name || email}`,
+        text: `New ${row.inserted ? 'lead' : 'update'} from buildark.dev/contractors\n\nIntent: ${INTENT_LABEL[intent]}\nName: ${name || '—'}\nBusiness: ${business || '—'}\nPhone: ${phone || '—'}\nEmail: ${email}\nNote: ${note || '—'}\n\n${intent === 'preorder' ? 'FOUNDING SPOT CLAIMED — text them today to confirm.' : intent === 'when_can_i_buy' ? 'They asked for a call first — call within one business day.' : ''}\n\nDashboard: https://buildark.dev/admin`,
+      }));
+    if (row.inserted || row.upgraded) {
       tasks.push(send({
         from: 'BuildArk <raz@buildark.dev>',
         to: [email],
-        subject: "You're on the BuildArk early-access list",
-        text: `${first ? `Hey ${first},` : 'Hey,'}\n\nYou're on the list. When the next build slots open you'll hear from me first, before anyone else.\n\n${intent === 'preorder' ? "You asked to reserve a slot. I'll reach out personally to lock in your place and early-access pricing.\n\n" : ''}${intent === 'when_can_i_buy' ? "You asked when you can start. I'll reply with real availability within one business day.\n\n" : ''}Reply to this email any time if you want to talk sooner.\n\nRaz\nBuildArk · Los Angeles, CA\nhttps://buildark.dev\n\nYou're receiving this one-time confirmation because you signed up at buildark.dev/early-access. No newsletter, no drip campaign.`,
+        subject: intent === 'preorder' ? 'Got it — your founding spot request' : 'Got it — BuildArk contractor website',
+        text: `${first ? `Hey ${first},` : 'Hey,'}\n\n${intent === 'preorder'
+          ? `Your founding-spot request is in. Here's what happens next:\n\n1. I text or call you within one business day to confirm the spot and set a kickoff time.\n2. On the kickoff call (20 min) we go through your services, service area, photos, and reviews.\n3. Nothing is due until kickoff. Then it's $500 for the build and $99/month, locked for as long as you stay. First month free.\n4. Your site is live within 10 business days of kickoff.`
+          : intent === 'when_can_i_buy'
+          ? `You asked for a call before deciding. Smart. I'll call or text you within one business day. If you'd rather pick a time, grab one here: https://bookings.buildark.dev`
+          : `Here are the details in one place:\n\n- 5-page contractor website: Home, Services, Gallery, Reviews, Contact\n- Quote-request form that goes straight to your phone and email\n- Click-to-call, Google Business link, mobile-first\n- Live within 10 business days of kickoff\n- Founding price for the first 4 contractors: $500 build + $99/month, first month free, locked for life\n- You own everything. Cancel the monthly any time and keep the site files.\n\nWhen you're ready, reply to this email or claim a spot at https://buildark.dev/contractors`}\n\nReply to this email any time. It comes straight to me.\n\nRaz\nBuildArk · Los Angeles, CA\nhttps://buildark.dev\n\nOne-time confirmation because you signed up at buildark.dev/contractors. No newsletter.`,
       }));
     }
     await Promise.all(tasks);

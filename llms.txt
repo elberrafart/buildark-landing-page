@@ -35,4 +35,4 @@ Small businesses and startups that:
 - Terms: https://buildark.dev/terms
 - Accessibility: https://buildark.dev/accessibility
 - Bookings: https://bookings.buildark.dev
-- Early access list (limited build slots): https://buildark.dev/early-access
+- Contractor website offer ($500 founding build + $99/mo, live in 10 days): https://buildark.dev/contractors

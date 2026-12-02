@@ -12,6 +12,11 @@
       ],
       "destination": "https://buildark.dev/$1",
       "permanent": true
+    },
+    {
+      "source": "/early-access",
+      "destination": "/contractors",
+      "permanent": true
     }
   ],
   "headers": [
@@ -60,6 +65,15 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/img/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
         }
       ]
     }

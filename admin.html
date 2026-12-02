@@ -83,7 +83,7 @@
   <div class="wrap">
     <section class="login" id="login" hidden>
       <h1>BuildArk dashboard</h1>
-      <p>Early-access signups, slot reservations, and "when can I start?" asks.</p>
+      <p>Contractor leads: founding spots claimed, call-backs requested, details sent.</p>
       <form id="loginForm">
         <label for="pw">Password</label>
         <input type="password" id="pw" name="password" autocomplete="current-password" required />
@@ -95,11 +95,11 @@
     <section id="dash" hidden>
       <header>
         <div>
-          <h1>Early access</h1>
+          <h1>Contractor leads</h1>
           <p id="updated">Loading…</p>
         </div>
         <div class="actions">
-          <a class="btn" href="/early-access" target="_blank" rel="noopener">View page ↗</a>
+          <a class="btn" href="/contractors" target="_blank" rel="noopener">View page ↗</a>
           <button class="btn" id="refresh">Refresh</button>
           <a class="btn" href="/api/admin/export">Export CSV</a>
           <button class="btn" id="logout">Sign out</button>
@@ -107,14 +107,14 @@
       </header>
 
       <div class="tiles" id="tiles">
-        <div class="tile accent"><div class="label">Total signups</div><div class="value" id="t-total">–</div><div class="sub" id="t-total-sub">unique emails</div></div>
-        <div class="tile"><div class="label">Reserved a slot</div><div class="value" id="t-pre">–</div><div class="sub">"preorders"</div></div>
-        <div class="tile"><div class="label">"When can I start?"</div><div class="value" id="t-ask">–</div><div class="sub" id="t-ask-sub">asks</div></div>
+        <div class="tile accent"><div class="label">Total leads</div><div class="value" id="t-total">–</div><div class="sub" id="t-total-sub">unique people</div></div>
+        <div class="tile"><div class="label">Founding spots claimed</div><div class="value" id="t-pre">–</div><div class="sub" id="t-pre-sub">of 4</div></div>
+        <div class="tile"><div class="label">"Call me first"</div><div class="value" id="t-ask">–</div><div class="sub" id="t-ask-sub">requests</div></div>
         <div class="tile"><div class="label">Last 7 days</div><div class="value" id="t-7">–</div><div class="sub" id="t-30">–</div></div>
       </div>
 
       <div class="panel">
-        <div class="panel-head"><h2>Signups per day, last 30 days</h2><span class="hint" id="chartHint"></span></div>
+        <div class="panel-head"><h2>Leads per day, last 30 days</h2><span class="hint" id="chartHint"></span></div>
         <div class="chart" id="chart"><div class="skeleton"></div></div>
       </div>
 
@@ -122,16 +122,16 @@
         <div class="panel-head"><h2>People</h2><span class="hint">Most recent 100 · export CSV for everything</span></div>
         <div class="filters" role="group" aria-label="Filter by intent">
           <button class="chip" data-f="all" aria-pressed="true">All</button>
-          <button class="chip" data-f="preorder" aria-pressed="false">Reserved</button>
-          <button class="chip" data-f="when_can_i_buy" aria-pressed="false">When can I start?</button>
-          <button class="chip" data-f="signup" aria-pressed="false">Keep me posted</button>
+          <button class="chip" data-f="preorder" aria-pressed="false">Founding spots</button>
+          <button class="chip" data-f="when_can_i_buy" aria-pressed="false">Call me first</button>
+          <button class="chip" data-f="signup" aria-pressed="false">Details only</button>
         </div>
         <div class="tablewrap">
           <table id="table">
-            <thead><tr><th>When</th><th>Email</th><th>Name</th><th>Intent</th><th>Note</th></tr></thead>
+            <thead><tr><th>When</th><th>Name</th><th>Phone</th><th>Email</th><th>Business</th><th>Intent</th><th>Note</th></tr></thead>
             <tbody id="rows"></tbody>
           </table>
-          <div class="empty" id="empty" hidden>No signups yet. Share <a href="/early-access">buildark.dev/early-access</a> to start.</div>
+          <div class="empty" id="empty" hidden>No leads yet. Share <a href="/contractors">buildark.dev/contractors</a> to start.</div>
         </div>
       </div>
     </section>
@@ -139,7 +139,7 @@
 
 <script>
   const $ = (id) => document.getElementById(id);
-  const LABEL = { signup: 'Keep me posted', preorder: 'Reserved slot', when_can_i_buy: 'When can I start?' };
+  const LABEL = { signup: 'Details only', preorder: 'Founding spot', when_can_i_buy: 'Call me first' };
   let data = null, filter = 'all';
 
   async function load() {
@@ -157,8 +157,9 @@
     $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     $('t-total').textContent = data.total;
     $('t-pre').textContent = data.preorders;
+    $('t-pre-sub').textContent = data.preorders >= 4 ? 'all 4 gone — standard price live' : `of 4 · ${4 - data.preorders} left`;
     $('t-ask').textContent = data.asks;
-    $('t-ask-sub').textContent = data.askers === data.asks ? 'asks' : `asks from ${data.askers} people`;
+    $('t-ask-sub').textContent = data.askers === data.asks ? 'requests' : `requests from ${data.askers} people`;
     $('t-7').textContent = data.last_7_days;
     $('t-30').textContent = `${data.last_30_days} in the last 30 days`;
     renderChart(data.days);
@@ -175,7 +176,7 @@
     const y = v => padT + innerH - (v / max) * innerH;
     const svgNS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(svgNS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', `Signups per day for the last 30 days, ${days.reduce((s, d) => s + d.signups, 0)} total`);
+    svg.setAttribute('aria-label', `Leads per day for the last 30 days, ${days.reduce((s, d) => s + d.signups, 0)} total`);
     const grid = document.createElementNS(svgNS, 'g'); grid.setAttribute('class', 'grid');
     const axis = document.createElementNS(svgNS, 'g'); axis.setAttribute('class', 'axis');
     for (let i = 0; i <= ticks; i++) {
@@ -195,7 +196,7 @@
       const hit = document.createElementNS(svgNS, 'rect'); hit.setAttribute('class', 'hit'); hit.setAttribute('x', x); hit.setAttribute('width', step); hit.setAttribute('y', 0); hit.setAttribute('height', H);
       g.appendChild(bar); g.appendChild(hit);
       const label = new Date(d.day + 'T00:00:00').toLocaleDateString([], { month: 'short', day: 'numeric' });
-      g.addEventListener('mouseenter', () => { tip.innerHTML = `${label}: <strong>${d.signups}</strong> signup${d.signups === 1 ? '' : 's'}`; tip.style.left = (x + step / 2) / W * 100 + '%'; tip.style.top = (padT + innerH - h) + 'px'; tip.style.opacity = 1; });
+      g.addEventListener('mouseenter', () => { tip.innerHTML = `${label}: <strong>${d.signups}</strong> lead${d.signups === 1 ? '' : 's'}`; tip.style.left = (x + step / 2) / W * 100 + '%'; tip.style.top = (padT + innerH - h) + 'px'; tip.style.opacity = 1; });
       g.addEventListener('mouseleave', () => { tip.style.opacity = 0; });
       svg.appendChild(g);
       if (i % 7 === 0 || i === days.length - 1) {
@@ -215,7 +216,8 @@
     for (const r of rows) {
       const tr = document.createElement('tr');
       const when = new Date(r.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-      tr.innerHTML = `<td style="white-space:nowrap">${when}</td><td class="email"><a href="mailto:${esc(r.email)}">${esc(r.email)}</a></td><td>${esc(r.name) || '—'}</td><td><span class="badge ${r.intent}">${LABEL[r.intent] || r.intent}</span></td><td class="note">${esc(r.note) || '—'}</td>`;
+      const tel = r.phone ? `<a href="sms:${esc(r.phone.replace(/[^\d+]/g, ''))}">${esc(r.phone)}</a>` : '—';
+      tr.innerHTML = `<td style="white-space:nowrap">${when}</td><td><strong>${esc(r.name) || '—'}</strong></td><td class="email" style="white-space:nowrap">${tel}</td><td class="email"><a href="mailto:${esc(r.email)}">${esc(r.email)}</a></td><td>${esc(r.business) || '—'}</td><td><span class="badge ${r.intent}">${LABEL[r.intent] || r.intent}</span></td><td class="note">${esc(r.note) || '—'}</td>`;
       tb.appendChild(tr);
     }
   }
