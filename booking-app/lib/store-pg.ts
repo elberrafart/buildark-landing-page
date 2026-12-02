@@ -328,3 +328,34 @@ export async function updateBooking(id: string, data: Partial<Booking>): Promise
     where id = ${id} returning *`
   return rows[0] ? toBooking(rows[0]) : null
 }
+
+// ---------------------------------------------------------------------------
+// CRM hook: keep the landing page's `people` table in step with bookings
+// ---------------------------------------------------------------------------
+
+/**
+ * Called when a booking is created. Creates the person if new and moves early
+ * stages forward to call_booked. Manual stages (proposal/won/lost) are kept.
+ */
+export async function upsertPersonFromBooking(booking: Booking): Promise<void> {
+  await ready()
+  await sql()`
+    create table if not exists people (
+      email text primary key,
+      name text,
+      phone text,
+      business text,
+      stage text not null default 'new',
+      notes text,
+      next_follow_up date,
+      created_at timestamptz not null default now(),
+      updated_at timestamptz not null default now()
+    )`
+  await sql()`
+    insert into people (email, name, stage)
+    values (${booking.booker_email.toLowerCase()}, ${booking.booker_name}, 'call_booked')
+    on conflict (email) do update set
+      name = coalesce(people.name, excluded.name),
+      stage = case when people.stage in ('new', 'contacted', 'call_done') then 'call_booked' else people.stage end,
+      updated_at = now()`
+}

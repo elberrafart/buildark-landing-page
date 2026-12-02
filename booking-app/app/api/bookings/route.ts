@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic'
 
 import { NextRequest, NextResponse } from 'next/server'
-import { createBooking, getEventTypeById, updateBooking } from '@/lib/store'
+import { createBooking, getEventTypeById, updateBooking, upsertPersonFromBooking } from '@/lib/store'
 import { createZohoEvent } from '@/lib/zoho'
 import { isSlotAvailable } from '@/lib/slots'
 import { getTokens } from '@/lib/token-store'
@@ -75,6 +75,13 @@ export async function POST(request: NextRequest) {
     status: 'confirmed',
     ...(meetLinkFromEventType ? { meet_link: meetLinkFromEventType } : {}),
   })
+
+  // Keep the CRM (buildark.dev/admin → People) in step. Non-blocking.
+  try {
+    await upsertPersonFromBooking(booking)
+  } catch (err) {
+    console.error('[api/bookings] CRM upsert failed (continuing):', err)
+  }
 
   // Create the calendar event with a Zoho Meeting attached (non-blocking)
   try {

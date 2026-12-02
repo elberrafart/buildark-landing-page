@@ -1,3 +1,5 @@
+import { addContact } from '../lib/db.js';
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -16,8 +18,8 @@ export default async function handler(req, res) {
 
   const firstName = name.split(' ')[0];
 
-  // ── Save the lead to Supabase (leads table, viewed in projects.buildark.dev) ──
-  // Saved first so the lead is never lost even if email delivery fails.
+  // ── Save the inquiry first so it is never lost even if email delivery fails.
+  //    It shows up under People in buildark.dev/admin.
   const leadId = await saveLead(req, { name, email, phone, company, message });
 
   const sharedHeader = `
@@ -145,7 +147,7 @@ export default async function handler(req, res) {
     });
     if (!notify.ok) {
       console.error('Resend notification failed:', notify.status, await notify.text());
-      // The lead is already saved in Supabase, so don't fail the user's submission.
+      // The inquiry is already saved in the database, so don't fail the user's submission.
       if (!leadId) throw new Error('notification failed and lead not saved');
     }
 
@@ -167,47 +169,21 @@ export default async function handler(req, res) {
   }
 }
 
-// ── Persist the lead to Supabase via the REST API (no SDK dependency) ─────────
-// Requires SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY env vars on the Vercel project.
-// Returns the new row id, or null if saving failed or isn't configured.
+// ── Persist the inquiry to the site database (same Neon DB as the waitlist). ──
+// Returns the new row id, or null if saving failed. No IP or browser data stored.
 async function saveLead(req, { name, email, phone, company, message }) {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) {
-    console.warn('Supabase not configured; lead not saved.');
-    return null;
-  }
-
-  // Data minimization: only what's needed to follow up. No IP or browser fingerprint stored.
-  const row = {
-    name,
-    email,
-    phone: phone || null,
-    company: company || null,
-    message,
-    source: 'buildark.dev contact form',
-    page_url: req.headers.referer || null,
-  };
-
   try {
-    const r = await fetch(`${url}/rest/v1/leads`, {
-      method: 'POST',
-      headers: {
-        'apikey': key,
-        'Authorization': `Bearer ${key}`,
-        'Content-Type': 'application/json',
-        'Prefer': 'return=representation',
-      },
-      body: JSON.stringify(row),
+    const row = await addContact({
+      name: String(name).trim().slice(0, 120),
+      email: String(email).trim().toLowerCase().slice(0, 254),
+      phone: phone ? String(phone).trim().slice(0, 32) : null,
+      company: company ? String(company).trim().slice(0, 160) : null,
+      message: String(message).trim().slice(0, 5000),
+      page_url: req.headers.referer || null,
     });
-    if (!r.ok) {
-      console.error('Supabase insert failed:', r.status, await r.text());
-      return null;
-    }
-    const data = await r.json();
-    return data?.[0]?.id ?? null;
+    return row?.id ?? null;
   } catch (err) {
-    console.error('Supabase insert error:', err);
+    console.error('contact insert failed:', err);
     return null;
   }
 }

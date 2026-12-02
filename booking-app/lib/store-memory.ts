@@ -211,3 +211,7 @@ export async function updateBooking(id: string, data: Partial<Booking>): Promise
   bookingsMap.set(id, updated)
   return updated
 }
+
+export async function upsertPersonFromBooking(_booking: Booking): Promise<void> {
+  // No CRM without a database.
+}

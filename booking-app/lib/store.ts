@@ -37,4 +37,5 @@ export const {
   getBookingsInRange,
   createBooking,
   updateBooking,
+  upsertPersonFromBooking,
 } = impl

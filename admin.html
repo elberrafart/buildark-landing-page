@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Early Access Dashboard — BuildArk</title>
+  <title>Admin — BuildArk</title>
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <style>
     @font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 100 1000; font-display: swap; src: url('/fonts/dm-sans-latin.woff2') format('woff2'); }
     @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('/fonts/plus-jakarta-sans-latin.woff2') format('woff2'); }
-    :root { --navy: #0D2B4E; --navy-mid: #1A4A72; --teal: #00AFA2; --teal-dk: #008E84; --teal-text: #00786F; --bg: #F5F8FC; --card: #fff; --text: #0D2B4E; --muted: #4A6A89; --border: #D6E2F0; --grid: #E6EDF5; --amber: #B45309; --error: #B42318; }
+    :root { --navy: #0D2B4E; --navy-mid: #1A4A72; --teal: #00AFA2; --teal-dk: #008E84; --teal-text: #00786F; --bg: #F5F8FC; --card: #fff; --text: #0D2B4E; --muted: #4A6A89; --border: #D6E2F0; --grid: #E6EDF5; --amber: #B45309; --amber-bg: #FFF4E5; --error: #B42318; --green: #15803D; --green-bg: #ECFDF3; }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; }
-    h1, h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; letter-spacing: -0.02em; }
+    h1, h2, h3 { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; letter-spacing: -0.02em; }
     :focus-visible { outline: 3px solid var(--teal-dk); outline-offset: 2px; }
-    .wrap { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
-    header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    a { color: var(--teal-text); }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 1.5rem; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
     header h1 { font-size: 1.35rem; }
     header p { color: var(--muted); font-size: 0.85rem; }
     .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
@@ -23,6 +24,13 @@
     .btn:hover { border-color: var(--navy-mid); }
     .btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
     .btn.primary:hover { background: var(--navy-mid); }
+    .btn:disabled { opacity: 0.5; cursor: default; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--border); margin-bottom: 1.25rem; overflow-x: auto; }
+    .tab { font: inherit; font-weight: 600; font-size: 0.9rem; padding: 0.65rem 1rem; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); cursor: pointer; white-space: nowrap; margin-bottom: -1px; }
+    .tab[aria-selected="true"] { color: var(--navy); border-bottom-color: var(--teal); }
+    .tab .count { display: inline-block; min-width: 1.4em; padding: 0 0.4em; margin-left: 0.35em; border-radius: 999px; background: var(--amber-bg); color: var(--amber); font-size: 0.72rem; font-weight: 700; text-align: center; }
 
     /* Login */
     .login { max-width: 380px; margin: 12vh auto 0; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 2rem; }
@@ -41,12 +49,18 @@
     .tile .value { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 2rem; font-weight: 800; line-height: 1.1; margin: 0.25rem 0 0.15rem; font-variant-numeric: tabular-nums; }
     .tile .sub { font-size: 0.78rem; color: var(--muted); }
     .tile.accent { border-left: 3px solid var(--teal); }
+    .tile.warn { border-left: 3px solid var(--amber); }
 
-    /* Chart */
+    /* Panels */
     .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.25rem; margin-bottom: 1.25rem; }
     .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
     .panel h2 { font-size: 1rem; }
     .panel .hint { font-size: 0.78rem; color: var(--muted); }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .grid2 .panel { margin-bottom: 0; }
+    .grid2 + .panel, .grid2 + .grid2 { margin-top: 1.25rem; }
+
+    /* Chart */
     .chart { position: relative; height: 200px; }
     .chart svg { width: 100%; height: 100%; display: block; overflow: visible; }
     .chart .grid line { stroke: var(--grid); stroke-width: 1; }
@@ -54,36 +68,101 @@
     .chart rect.bar { fill: var(--teal); }
     .chart rect.bar.today { fill: var(--teal-dk); }
     .chart rect.hit { fill: transparent; cursor: default; }
-    .chart rect.hit:hover + rect.bar, .chart g.col:hover rect.bar { fill: var(--navy-mid); }
+    .chart g.col:hover rect.bar { fill: var(--navy-mid); }
     .tooltip { position: absolute; pointer-events: none; background: var(--navy); color: #fff; font-size: 0.78rem; padding: 0.4rem 0.6rem; border-radius: 6px; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); opacity: 0; transition: opacity 0.1s; }
     .tooltip strong { font-variant-numeric: tabular-nums; }
 
+    /* Ranked lists (top pages, sources) */
+    .rank { list-style: none; }
+    .rank li { display: grid; grid-template-columns: 1fr auto; gap: 0.75rem; align-items: center; padding: 0.4rem 0; border-bottom: 1px solid var(--grid); font-size: 0.86rem; position: relative; }
+    .rank li:last-child { border-bottom: 0; }
+    .rank .bar { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--teal); opacity: 0.5; }
+    .rank .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rank .num { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--navy); }
+    .rank .num small { color: var(--muted); font-weight: 500; margin-left: 0.3rem; }
+
+    /* Funnel */
+    .funnel { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem; }
+    .funnel .step { background: var(--bg); border-radius: 10px; padding: 0.8rem 0.9rem; position: relative; }
+    .funnel .step .label { font-size: 0.74rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .funnel .step .value { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .funnel .step .rate { font-size: 0.75rem; color: var(--teal-text); font-weight: 600; }
+
     /* Table */
-    .filters { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .toolbar { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.75rem; }
+    .toolbar input[type="search"] { font: inherit; font-size: 0.86rem; padding: 0.45rem 0.7rem; border: 1px solid var(--border); border-radius: 8px; min-width: 220px; }
+    .filters { display: flex; gap: 0.4rem; flex-wrap: wrap; }
     .chip { font: inherit; font-size: 0.78rem; font-weight: 600; padding: 0.35rem 0.7rem; border-radius: 999px; border: 1px solid var(--border); background: #fff; cursor: pointer; color: var(--muted); }
     .chip[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
     .tablewrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     th { text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
     td { padding: 0.6rem; border-bottom: 1px solid var(--grid); vertical-align: top; }
+    tr.row { cursor: pointer; }
+    tr.row:hover td { background: #FAFCFE; }
     td.note { color: var(--muted); max-width: 320px; }
     td.email a { color: var(--teal-text); }
-    .badge { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 999px; white-space: nowrap; }
+    td .sub { display: block; color: var(--muted); font-size: 0.78rem; }
+    .badge { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 999px; white-space: nowrap; margin-right: 0.25rem; }
     .badge.signup { background: #EEF4FC; color: var(--navy-mid); }
     .badge.preorder { background: #E6F7F5; color: var(--teal-text); }
-    .badge.when_can_i_buy { background: #FFF4E5; color: var(--amber); }
+    .badge.when_can_i_buy { background: var(--amber-bg); color: var(--amber); }
+    .badge.contact { background: #F1F5F9; color: var(--muted); }
+    .badge.calls { background: #EEF4FC; color: var(--navy-mid); }
+    .stage { font: inherit; font-size: 0.78rem; font-weight: 700; padding: 0.3rem 1.6rem 0.3rem 0.6rem; border-radius: 999px; border: 1px solid var(--border); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%234A6A89' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 0.6rem center; appearance: none; cursor: pointer; color: var(--navy); }
+    .stage.s-new { background-color: #F1F5F9; }
+    .stage.s-contacted { background-color: #EEF4FC; }
+    .stage.s-call_booked { background-color: #E6F7F5; color: var(--teal-text); }
+    .stage.s-call_done { background-color: var(--amber-bg); color: var(--amber); }
+    .stage.s-proposal { background-color: #EDE9FE; color: #5B21B6; }
+    .stage.s-won { background-color: var(--green-bg); color: var(--green); }
+    .stage.s-lost { background-color: #FEF2F2; color: var(--error); }
+    .due { color: var(--amber); font-weight: 700; }
+    .overdue { color: var(--error); font-weight: 700; }
     .empty { text-align: center; color: var(--muted); padding: 2rem; font-size: 0.9rem; }
     .skeleton { height: 160px; border-radius: 12px; background: linear-gradient(90deg, #EEF2F7, #F7F9FC, #EEF2F7); background-size: 200% 100%; animation: sh 1.2s infinite; }
     @keyframes sh { from { background-position: 200% 0; } to { background-position: -200% 0; } }
     @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+    /* Follow-up list */
+    .todo { list-style: none; }
+    .todo li { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: 0.55rem 0; border-bottom: 1px solid var(--grid); font-size: 0.88rem; cursor: pointer; }
+    .todo li:last-child { border-bottom: 0; }
+    .todo li:hover .who { text-decoration: underline; }
+    .todo .who strong { display: block; }
+    .todo .who span { color: var(--muted); font-size: 0.8rem; }
+    .todo .when { white-space: nowrap; font-size: 0.8rem; }
+
+    /* Drawer */
+    .scrim { position: fixed; inset: 0; background: rgba(13,43,78,0.35); z-index: 20; }
+    .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 100vw); background: #fff; z-index: 21; box-shadow: -8px 0 30px rgba(13,43,78,0.15); display: flex; flex-direction: column; }
+    .drawer header { padding: 1.1rem 1.25rem; border-bottom: 1px solid var(--border); margin: 0; align-items: flex-start; }
+    .drawer header h2 { font-size: 1.1rem; }
+    .drawer header p { font-size: 0.85rem; }
+    .drawer .body { padding: 1.1rem 1.25rem; overflow-y: auto; flex: 1; }
+    .drawer .close { font: inherit; font-size: 1.2rem; line-height: 1; border: 0; background: none; cursor: pointer; color: var(--muted); padding: 0.25rem; }
+    .field { margin-bottom: 0.9rem; }
+    .field label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.3rem; }
+    .field input, .field textarea, .field select { width: 100%; font: inherit; font-size: 0.9rem; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+    .field textarea { min-height: 110px; resize: vertical; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .save { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin: 0.5rem 0 1.25rem; }
+    .save .status { font-size: 0.8rem; color: var(--muted); }
+    .timeline { list-style: none; border-left: 2px solid var(--grid); margin-left: 0.4rem; padding-left: 1rem; }
+    .timeline li { position: relative; padding-bottom: 0.9rem; font-size: 0.86rem; }
+    .timeline li::before { content: ''; position: absolute; left: -1.42rem; top: 0.35rem; width: 10px; height: 10px; border-radius: 50%; background: var(--teal); border: 2px solid #fff; }
+    .timeline li.cancelled::before { background: var(--border); }
+    .timeline .when { color: var(--muted); font-size: 0.76rem; }
+    .timeline .msg { color: var(--muted); white-space: pre-wrap; margin-top: 0.2rem; }
+    .quick { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1rem; }
     [hidden] { display: none !important; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <section class="login" id="login" hidden>
-      <h1>BuildArk dashboard</h1>
-      <p>Contractor leads: founding spots claimed, call-backs requested, details sent.</p>
+      <h1>BuildArk admin</h1>
+      <p>Traffic, people and leads for buildark.dev.</p>
       <form id="loginForm">
         <label for="pw">Password</label>
         <input type="password" id="pw" name="password" autocomplete="current-password" required />
@@ -95,88 +174,265 @@
     <section id="dash" hidden>
       <header>
         <div>
-          <h1>Contractor leads</h1>
+          <h1>BuildArk admin</h1>
           <p id="updated">Loading…</p>
         </div>
         <div class="actions">
-          <a class="btn" href="/contractors" target="_blank" rel="noopener">View page ↗</a>
+          <a class="btn" href="https://bookings.buildark.dev/admin" target="_blank" rel="noopener">Bookings admin ↗</a>
           <button class="btn" id="refresh">Refresh</button>
-          <a class="btn" href="/api/admin/export">Export CSV</a>
+          <a class="btn" href="/api/admin/export">Export leads CSV</a>
           <button class="btn" id="logout">Sign out</button>
         </div>
       </header>
 
-      <div class="tiles" id="tiles">
-        <div class="tile accent"><div class="label">Total leads</div><div class="value" id="t-total">–</div><div class="sub" id="t-total-sub">unique people</div></div>
-        <div class="tile"><div class="label">Founding spots claimed</div><div class="value" id="t-pre">–</div><div class="sub" id="t-pre-sub">of 4</div></div>
-        <div class="tile"><div class="label">"Call me first"</div><div class="value" id="t-ask">–</div><div class="sub" id="t-ask-sub">requests</div></div>
-        <div class="tile"><div class="label">Last 7 days</div><div class="value" id="t-7">–</div><div class="sub" id="t-30">–</div></div>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+        <button class="tab" role="tab" data-tab="people" aria-selected="false">People <span class="count" id="dueCount" hidden></span></button>
+        <button class="tab" role="tab" data-tab="leads" aria-selected="false">Contractor leads</button>
       </div>
 
-      <div class="panel">
-        <div class="panel-head"><h2>Leads per day, last 30 days</h2><span class="hint" id="chartHint"></span></div>
-        <div class="chart" id="chart"><div class="skeleton"></div></div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head"><h2>People</h2><span class="hint">Most recent 100 · export CSV for everything</span></div>
-        <div class="filters" role="group" aria-label="Filter by intent">
-          <button class="chip" data-f="all" aria-pressed="true">All</button>
-          <button class="chip" data-f="preorder" aria-pressed="false">Founding spots</button>
-          <button class="chip" data-f="when_can_i_buy" aria-pressed="false">Call me first</button>
-          <button class="chip" data-f="signup" aria-pressed="false">Details only</button>
+      <!-- ===== Overview ===== -->
+      <div id="tab-overview" role="tabpanel">
+        <div class="tiles">
+          <div class="tile accent"><div class="label">Visitors today</div><div class="value" id="v-today">–</div><div class="sub" id="v-today-sub">page views</div></div>
+          <div class="tile"><div class="label">Visitors, 7 days</div><div class="value" id="v-7">–</div><div class="sub" id="v-7-sub"></div></div>
+          <div class="tile"><div class="label">Visitors, 30 days</div><div class="value" id="v-30">–</div><div class="sub" id="v-30-sub"></div></div>
+          <div class="tile"><div class="label">On mobile</div><div class="value" id="v-mobile">–</div><div class="sub">of views, 30 days</div></div>
+          <div class="tile warn"><div class="label">Follow-ups due</div><div class="value" id="c-due">–</div><div class="sub" id="c-due-sub">open the People tab</div></div>
         </div>
-        <div class="tablewrap">
-          <table id="table">
-            <thead><tr><th>When</th><th>Name</th><th>Phone</th><th>Email</th><th>Business</th><th>Intent</th><th>Note</th></tr></thead>
-            <tbody id="rows"></tbody>
-          </table>
-          <div class="empty" id="empty" hidden>No leads yet. Share <a href="/contractors">buildark.dev/contractors</a> to start.</div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Visitors per day, last 30 days</h2><span class="hint" id="trafficHint"></span></div>
+          <div class="chart" id="trafficChart"><div class="skeleton"></div></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Funnel, last 30 days</h2><span class="hint">visitors → people who left details → calls booked → won</span></div>
+          <div class="funnel" id="funnel"></div>
+        </div>
+
+        <div class="grid2">
+          <div class="panel">
+            <div class="panel-head"><h2>Top pages</h2><span class="hint">30 days · visitors</span></div>
+            <ol class="rank" id="topPages"></ol>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Where visitors come from</h2><span class="hint">30 days · visitors</span></div>
+            <ol class="rank" id="topRefs"></ol>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="panel">
+            <div class="panel-head"><h2>Needs a follow-up</h2><span class="hint">due dates and finished calls with nothing scheduled</span></div>
+            <ul class="todo" id="todo"></ul>
+            <div class="empty" id="todoEmpty" hidden>Nothing waiting on you.</div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Countries &amp; campaigns</h2><span class="hint">30 days</span></div>
+            <ol class="rank" id="topCountries"></ol>
+            <ol class="rank" id="campaigns" style="margin-top:0.75rem"></ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== People ===== -->
+      <div id="tab-people" role="tabpanel" hidden>
+        <div class="tiles">
+          <div class="tile accent"><div class="label">People</div><div class="value" id="p-total">–</div><div class="sub" id="p-total-sub"></div></div>
+          <div class="tile"><div class="label">Calls booked</div><div class="value" id="p-booked">–</div><div class="sub">upcoming</div></div>
+          <div class="tile"><div class="label">Calls done</div><div class="value" id="p-done">–</div><div class="sub">waiting on next step</div></div>
+          <div class="tile"><div class="label">Won</div><div class="value" id="p-won">–</div><div class="sub" id="p-won-sub"></div></div>
+        </div>
+        <div class="panel">
+          <div class="toolbar">
+            <input type="search" id="search" placeholder="Search name, email, business…" aria-label="Search people" />
+            <div class="filters" role="group" aria-label="Filter by stage" id="stageChips"></div>
+          </div>
+          <div class="tablewrap">
+            <table id="peopleTable">
+              <thead><tr><th>Person</th><th>Contact</th><th>Came from</th><th>Stage</th><th>Next</th><th>Follow-up</th></tr></thead>
+              <tbody id="peopleRows"></tbody>
+            </table>
+            <div class="empty" id="peopleEmpty" hidden>No one matches.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Contractor leads (original dashboard) ===== -->
+      <div id="tab-leads" role="tabpanel" hidden>
+        <div class="tiles" id="tiles">
+          <div class="tile accent"><div class="label">Total leads</div><div class="value" id="t-total">–</div><div class="sub" id="t-total-sub">unique people</div></div>
+          <div class="tile"><div class="label">Founding spots claimed</div><div class="value" id="t-pre">–</div><div class="sub" id="t-pre-sub">of 4</div></div>
+          <div class="tile"><div class="label">"Call me first"</div><div class="value" id="t-ask">–</div><div class="sub" id="t-ask-sub">requests</div></div>
+          <div class="tile"><div class="label">Last 7 days</div><div class="value" id="t-7">–</div><div class="sub" id="t-30">–</div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Leads per day, last 30 days</h2><span class="hint" id="chartHint"></span></div>
+          <div class="chart" id="chart"><div class="skeleton"></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Leads</h2><span class="hint">Most recent 100 · export CSV for everything · <a href="/contractors" target="_blank" rel="noopener">view page ↗</a></span></div>
+          <div class="filters" role="group" aria-label="Filter by intent">
+            <button class="chip" data-f="all" aria-pressed="true">All</button>
+            <button class="chip" data-f="preorder" aria-pressed="false">Founding spots</button>
+            <button class="chip" data-f="when_can_i_buy" aria-pressed="false">Call me first</button>
+            <button class="chip" data-f="signup" aria-pressed="false">Details only</button>
+          </div>
+          <div class="tablewrap">
+            <table id="table">
+              <thead><tr><th>When</th><th>Name</th><th>Phone</th><th>Email</th><th>Business</th><th>Intent</th><th>Note</th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+            <div class="empty" id="empty" hidden>No leads yet. Share <a href="/contractors">buildark.dev/contractors</a> to start.</div>
+          </div>
         </div>
       </div>
     </section>
   </div>
 
+  <!-- Person drawer -->
+  <div id="scrim" class="scrim" hidden></div>
+  <aside id="drawer" class="drawer" hidden aria-label="Person details">
+    <header>
+      <div>
+        <h2 id="d-name">—</h2>
+        <p id="d-meta"></p>
+      </div>
+      <button class="close" id="d-close" aria-label="Close">✕</button>
+    </header>
+    <div class="body">
+      <div class="quick" id="d-quick"></div>
+      <div class="row2">
+        <div class="field"><label for="d-stage">Stage</label><select id="d-stage" class="stage"></select></div>
+        <div class="field"><label for="d-follow">Follow up on</label><input type="date" id="d-follow" /></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="d-phone">Phone</label><input type="text" id="d-phone" placeholder="—" /></div>
+        <div class="field"><label for="d-business">Business</label><input type="text" id="d-business" placeholder="—" /></div>
+      </div>
+      <div class="field"><label for="d-notes">Notes</label><textarea id="d-notes" placeholder="What they need, what you quoted, what happens next…"></textarea></div>
+      <div class="save"><span class="status" id="d-status"></span><button class="btn primary" id="d-save">Save</button></div>
+      <h3 style="font-size:0.9rem;margin-bottom:0.6rem">Timeline</h3>
+      <ul class="timeline" id="d-timeline"></ul>
+    </div>
+  </aside>
+
 <script>
   const $ = (id) => document.getElementById(id);
+  const esc = (s) => s == null ? '' : String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const LABEL = { signup: 'Details only', preorder: 'Founding spot', when_can_i_buy: 'Call me first' };
-  let data = null, filter = 'all';
+  const STAGE_LABEL = { new: 'New', contacted: 'Contacted', call_booked: 'Call booked', call_done: 'Call done', proposal: 'Proposal sent', won: 'Won', lost: 'Lost' };
+  let data = null, people = [], stages = Object.keys(STAGE_LABEL), filter = 'all', stageFilter = 'all', search = '', tab = 'overview', current = null;
+  const todayStr = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+  const fmtDate = (d, opts) => d ? new Date(d).toLocaleString([], opts || { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+  const fmtDay = (ymd) => ymd ? new Date(String(ymd).slice(0, 10) + 'T12:00:00').toLocaleDateString([], { month: 'short', day: 'numeric' }) : '';
+  const pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '—';
 
+  // ---------- loading ----------
   async function load() {
-    const r = await fetch('/api/admin/stats', { cache: 'no-store' });
-    if (r.status === 401) { showLogin(); return; }
-    if (!r.ok) { $('updated').textContent = 'Could not load stats.'; return; }
+    const [r, rp] = await Promise.all([
+      fetch('/api/admin/stats', { cache: 'no-store' }),
+      fetch('/api/admin/people', { cache: 'no-store' }),
+    ]);
+    if (r.status === 401 || rp.status === 401) { showLogin(); return; }
+    if (!r.ok || !rp.ok) { $('updated').textContent = 'Could not load. Try refresh.'; return; }
     data = await r.json();
+    const pj = await rp.json(); people = pj.people || []; stages = pj.stages || stages;
     $('login').hidden = true; $('dash').hidden = false;
-    render();
+    renderAll();
   }
-
   function showLogin() { $('login').hidden = false; $('dash').hidden = true; $('pw').focus(); }
 
-  function render() {
+  function renderAll() {
     $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    $('t-total').textContent = data.total;
-    $('t-pre').textContent = data.preorders;
-    $('t-pre-sub').textContent = data.preorders >= 4 ? 'all 4 gone — standard price live' : `of 4 · ${4 - data.preorders} left`;
-    $('t-ask').textContent = data.asks;
-    $('t-ask-sub').textContent = data.askers === data.asks ? 'requests' : `requests from ${data.askers} people`;
-    $('t-7').textContent = data.last_7_days;
-    $('t-30').textContent = `${data.last_30_days} in the last 30 days`;
-    renderChart(data.days);
-    renderTable();
+    renderOverview();
+    renderPeople();
+    renderLeads();
   }
 
-  function renderChart(days) {
-    const el = $('chart'); el.innerHTML = '';
+  // ---------- tabs ----------
+  function showTab(name) {
+    tab = name;
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+    ['overview', 'people', 'leads'].forEach(n => { $('tab-' + n).hidden = n !== name; });
+    if (name === 'overview') renderBars($('trafficChart'), data.traffic.days, 'visitors', 'visitor', $('trafficHint'));
+    if (name === 'leads') renderBars($('chart'), data.days, 'signups', 'lead', $('chartHint'));
+    history.replaceState(null, '', '#' + name);
+  }
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
+
+  // ---------- overview ----------
+  function renderOverview() {
+    const t = data.traffic, c = data.crm;
+    $('v-today').textContent = t.visitors_today; $('v-today-sub').textContent = `${t.views_today} page view${t.views_today === 1 ? '' : 's'}`;
+    $('v-7').textContent = t.visitors_7d; $('v-7-sub').textContent = `${t.views_7d} page views`;
+    $('v-30').textContent = t.visitors_30d; $('v-30-sub').textContent = `${t.views_30d} page views`;
+    $('v-mobile').textContent = t.views_30d ? Math.round(100 * t.mobile_30d / t.views_30d) + '%' : '—';
+    $('c-due').textContent = c.follow_ups_due;
+    $('c-due-sub').textContent = c.calls_done ? `${c.calls_done} call${c.calls_done === 1 ? '' : 's'} done, waiting on next step` : 'open the People tab';
+    $('dueCount').hidden = !c.follow_ups_due; $('dueCount').textContent = c.follow_ups_due;
+
+    if (tab === 'overview') renderBars($('trafficChart'), t.days, 'visitors', 'visitor', $('trafficHint'));
+
+    // Funnel: visitors → people who left details (waitlist + contact form) → calls booked → won
+    const leads30 = (data.last_30_days || 0) + (c.contacts_30d || 0);
+    const steps = [
+      ['Visitors', t.visitors_30d, null],
+      ['Left details', leads30, pct(leads30, t.visitors_30d)],
+      ['Booked a call', c.bookings_30d, pct(c.bookings_30d, leads30)],
+      ['Won', c.won, pct(c.won, c.bookings_30d)],
+    ];
+    $('funnel').innerHTML = steps.map(([l, v, r]) => `<div class="step"><div class="label">${l}</div><div class="value">${v ?? 0}</div>${r ? `<div class="rate">${r} of previous</div>` : '<div class="rate">&nbsp;</div>'}</div>`).join('');
+
+    rankList($('topPages'), t.pages.map(p => ({ name: (p.host === 'bookings.buildark.dev' ? 'bookings' : '') + p.path, n: p.visitors, sub: p.views + ' views' })), 'No visits recorded yet. Give it a day.');
+    rankList($('topRefs'), t.referrers.map(r => ({ name: r.source, n: r.visitors, sub: r.views + ' views' })), 'Nothing yet.');
+    rankList($('topCountries'), t.countries.map(r => ({ name: r.country, n: r.visitors })), 'No visits yet.');
+    rankList($('campaigns'), t.campaigns.map(r => ({ name: [r.utm_source, r.utm_medium, r.utm_campaign].filter(Boolean).join(' / '), n: r.visitors })), 'No UTM-tagged visits. Add ?utm_source=instagram to links you share.');
+
+    // Follow-up list
+    const today = todayStr();
+    const todo = people
+      .filter(p => p.stage !== 'won' && p.stage !== 'lost')
+      .filter(p => (p.next_follow_up && String(p.next_follow_up).slice(0, 10) <= today) || (p.stage === 'call_done' && !p.next_follow_up))
+      .sort((a, b) => String(a.next_follow_up || '9999').localeCompare(String(b.next_follow_up || '9999')));
+    const ul = $('todo'); ul.innerHTML = '';
+    $('todoEmpty').hidden = todo.length > 0;
+    for (const p of todo.slice(0, 12)) {
+      const li = document.createElement('li');
+      const due = p.next_follow_up ? String(p.next_follow_up).slice(0, 10) : null;
+      const when = due ? (due < today ? `<span class="overdue">Overdue · ${fmtDay(due)}</span>` : `<span class="due">Due today</span>`) : `<span class="due">Call done ${fmtDate(p.last_end, { month: 'short', day: 'numeric' })} · no follow-up set</span>`;
+      li.innerHTML = `<div class="who"><strong>${esc(p.name) || esc(p.email)}</strong><span>${esc(p.business) || esc(p.email)} · ${STAGE_LABEL[p.stage]}</span></div><div class="when">${when}</div>`;
+      li.addEventListener('click', () => openPerson(p.email));
+      ul.appendChild(li);
+    }
+  }
+
+  function rankList(el, items, emptyText) {
+    el.innerHTML = '';
+    if (!items.length) { el.innerHTML = `<li style="grid-template-columns:1fr;color:var(--muted)">${emptyText}</li>`; return; }
+    const max = Math.max(1, ...items.map(i => i.n));
+    for (const i of items) {
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="name" title="${esc(i.name)}">${esc(i.name)}</span><span class="num">${i.n}${i.sub ? `<small>${esc(i.sub)}</small>` : ''}</span><span class="bar" style="width:${Math.round(100 * i.n / max)}%"></span>`;
+      el.appendChild(li);
+    }
+  }
+
+  // ---------- bar chart (shared) ----------
+  function renderBars(el, days, key, noun, hintEl) {
+    if (!el || !days) return;
+    el.innerHTML = '';
     const W = el.clientWidth || 800, H = 200, padL = 28, padB = 22, padT = 8;
-    const max = Math.max(1, ...days.map(d => d.signups));
+    const max = Math.max(1, ...days.map(d => d[key]));
     const ticks = max <= 4 ? max : 4;
     const innerW = W - padL, innerH = H - padB - padT;
-    const step = innerW / days.length, barW = Math.max(2, step - 2);   /* 2px surface gap between bars */
+    const step = innerW / days.length, barW = Math.max(2, step - 2);
     const y = v => padT + innerH - (v / max) * innerH;
     const svgNS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(svgNS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', `Leads per day for the last 30 days, ${days.reduce((s, d) => s + d.signups, 0)} total`);
+    const total = days.reduce((s, d) => s + d[key], 0);
+    svg.setAttribute('aria-label', `${noun}s per day for the last 30 days, ${total} total`);
     const grid = document.createElementNS(svgNS, 'g'); grid.setAttribute('class', 'grid');
     const axis = document.createElementNS(svgNS, 'g'); axis.setAttribute('class', 'axis');
     for (let i = 0; i <= ticks; i++) {
@@ -186,17 +442,18 @@
     }
     svg.appendChild(grid);
     const tip = document.createElement('div'); tip.className = 'tooltip';
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayStr();
     days.forEach((d, i) => {
       const x = padL + i * step;
       const g = document.createElementNS(svgNS, 'g'); g.setAttribute('class', 'col');
       const bar = document.createElementNS(svgNS, 'rect'); bar.setAttribute('class', 'bar' + (d.day === today ? ' today' : ''));
-      const h = d.signups ? Math.max(3, innerH * d.signups / max) : 0;
+      const h = d[key] ? Math.max(3, innerH * d[key] / max) : 0;
       bar.setAttribute('x', x + 1); bar.setAttribute('width', barW); bar.setAttribute('y', padT + innerH - h); bar.setAttribute('height', h); bar.setAttribute('rx', 3);
       const hit = document.createElementNS(svgNS, 'rect'); hit.setAttribute('class', 'hit'); hit.setAttribute('x', x); hit.setAttribute('width', step); hit.setAttribute('y', 0); hit.setAttribute('height', H);
       g.appendChild(bar); g.appendChild(hit);
       const label = new Date(d.day + 'T00:00:00').toLocaleDateString([], { month: 'short', day: 'numeric' });
-      g.addEventListener('mouseenter', () => { tip.innerHTML = `${label}: <strong>${d.signups}</strong> lead${d.signups === 1 ? '' : 's'}`; tip.style.left = (x + step / 2) / W * 100 + '%'; tip.style.top = (padT + innerH - h) + 'px'; tip.style.opacity = 1; });
+      const extra = key === 'visitors' ? ` · ${d.views} views` : '';
+      g.addEventListener('mouseenter', () => { tip.innerHTML = `${label}: <strong>${d[key]}</strong> ${noun}${d[key] === 1 ? '' : 's'}${extra}`; tip.style.left = (x + step / 2) / W * 100 + '%'; tip.style.top = (padT + innerH - h) + 'px'; tip.style.opacity = 1; });
       g.addEventListener('mouseleave', () => { tip.style.opacity = 0; });
       svg.appendChild(g);
       if (i % 7 === 0 || i === days.length - 1) {
@@ -205,29 +462,164 @@
     });
     svg.appendChild(axis);
     el.appendChild(svg); el.appendChild(tip);
-    const total30 = days.reduce((s, d) => s + d.signups, 0);
-    $('chartHint').textContent = total30 ? `Peak day: ${max}` : 'Nothing yet';
+    if (hintEl) hintEl.textContent = total ? `Peak day: ${max}` : 'Nothing yet';
   }
 
+  // ---------- people ----------
+  function stageSelect(value, id) {
+    return `<select class="stage s-${value}" ${id ? `id="${id}"` : ''} aria-label="Stage">${stages.map(s => `<option value="${s}" ${s === value ? 'selected' : ''}>${STAGE_LABEL[s] || s}</option>`).join('')}</select>`;
+  }
+
+  function renderPeople() {
+    const c = data.crm;
+    $('p-total').textContent = c.people; $('p-total-sub').textContent = `${c.new_30d} new in 30 days`;
+    $('p-booked').textContent = c.calls_booked;
+    $('p-done').textContent = c.calls_done;
+    $('p-won').textContent = c.won; $('p-won-sub').textContent = c.proposals ? `${c.proposals} proposal${c.proposals === 1 ? '' : 's'} out` : '';
+
+    const chips = $('stageChips'); chips.innerHTML = '';
+    const counts = {}; for (const p of people) counts[p.stage] = (counts[p.stage] || 0) + 1;
+    const today = todayStr();
+    const dueN = people.filter(p => p.next_follow_up && String(p.next_follow_up).slice(0, 10) <= today && p.stage !== 'won' && p.stage !== 'lost').length;
+    [['all', `All (${people.length})`], ['due', `Follow-up due (${dueN})`], ...stages.map(s => [s, `${STAGE_LABEL[s]} (${counts[s] || 0})`])].forEach(([k, label]) => {
+      const b = document.createElement('button'); b.className = 'chip'; b.textContent = label; b.setAttribute('aria-pressed', String(stageFilter === k));
+      b.addEventListener('click', () => { stageFilter = k; renderPeople(); });
+      chips.appendChild(b);
+    });
+
+    const q = search.trim().toLowerCase();
+    const rows = people.filter(p => {
+      if (stageFilter === 'due') { if (!(p.next_follow_up && String(p.next_follow_up).slice(0, 10) <= today && p.stage !== 'won' && p.stage !== 'lost')) return false; }
+      else if (stageFilter !== 'all' && p.stage !== stageFilter) return false;
+      if (!q) return true;
+      return [p.name, p.email, p.business, p.phone, p.notes].some(v => v && String(v).toLowerCase().includes(q));
+    });
+    const tb = $('peopleRows'); tb.innerHTML = '';
+    $('peopleEmpty').hidden = rows.length > 0; $('peopleTable').hidden = rows.length === 0;
+    for (const p of rows) {
+      const tr = document.createElement('tr'); tr.className = 'row';
+      const from = [
+        p.intent ? `<span class="badge ${p.intent}">${LABEL[p.intent]}</span>` : '',
+        p.contacts ? `<span class="badge contact">Contact form${p.contacts > 1 ? ' ×' + p.contacts : ''}</span>` : '',
+        p.bookings ? `<span class="badge calls">${p.bookings} call${p.bookings === 1 ? '' : 's'}</span>` : '',
+      ].join('');
+      const next = p.next_start ? `Call ${fmtDate(p.next_start)}` : (p.last_end ? `<span class="sub">Last call ${fmtDate(p.last_end, { month: 'short', day: 'numeric' })}</span>` : `<span class="sub">Seen ${fmtDate(p.last_activity, { month: 'short', day: 'numeric' })}</span>`);
+      const due = p.next_follow_up ? String(p.next_follow_up).slice(0, 10) : '';
+      const follow = due ? (due < today ? `<span class="overdue">${fmtDay(due)}</span>` : due === today ? `<span class="due">Today</span>` : fmtDay(due)) : '<span class="sub">—</span>';
+      tr.innerHTML = `<td><strong>${esc(p.name) || '—'}</strong>${p.business ? `<span class="sub">${esc(p.business)}</span>` : ''}</td>
+        <td class="email"><a href="mailto:${esc(p.email)}">${esc(p.email)}</a>${p.phone ? `<span class="sub"><a href="sms:${esc(String(p.phone).replace(/[^\d+]/g, ''))}">${esc(p.phone)}</a></span>` : ''}</td>
+        <td>${from || '<span class="sub">—</span>'}</td>
+        <td>${stageSelect(p.stage)}</td>
+        <td style="white-space:nowrap">${next}</td>
+        <td style="white-space:nowrap">${follow}</td>`;
+      tr.addEventListener('click', (e) => { if (e.target.closest('select, a')) return; openPerson(p.email); });
+      tr.querySelector('select').addEventListener('change', async (e) => {
+        e.target.className = 'stage s-' + e.target.value;
+        await savePerson(p.email, { stage: e.target.value });
+      });
+      tb.appendChild(tr);
+    }
+  }
+  $('search').addEventListener('input', (e) => { search = e.target.value; renderPeople(); });
+
+  async function savePerson(email, patch) {
+    const r = await fetch('/api/admin/people', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, ...patch }) });
+    if (r.status === 401) { showLogin(); return null; }
+    if (!r.ok) { alert('Could not save. Try again.'); return null; }
+    const updated = await r.json();
+    const i = people.findIndex(p => p.email === email);
+    if (i >= 0) people[i] = { ...people[i], ...updated, timeline: undefined }; else people.unshift(updated);
+    // Refresh counts quietly
+    fetch('/api/admin/stats', { cache: 'no-store' }).then(x => x.ok ? x.json() : null).then(d => { if (d) { data = d; renderOverview(); renderPeople(); } });
+    return updated;
+  }
+
+  // ---------- drawer ----------
+  async function openPerson(email) {
+    const r = await fetch('/api/admin/people?email=' + encodeURIComponent(email), { cache: 'no-store' });
+    if (!r.ok) return;
+    current = await r.json();
+    $('d-name').textContent = current.name || current.email;
+    $('d-meta').innerHTML = `<a href="mailto:${esc(current.email)}">${esc(current.email)}</a>${current.first_seen ? ` · first seen ${fmtDate(current.first_seen, { month: 'short', day: 'numeric', year: 'numeric' })}` : ''}`;
+    $('d-quick').innerHTML = [
+      current.phone ? `<a class="btn" href="tel:${esc(String(current.phone).replace(/[^\d+]/g, ''))}">Call</a><a class="btn" href="sms:${esc(String(current.phone).replace(/[^\d+]/g, ''))}">Text</a>` : '',
+      `<a class="btn" href="mailto:${esc(current.email)}">Email</a>`,
+      current.next_link ? `<a class="btn" href="${esc(current.next_link)}" target="_blank" rel="noopener">Join next call ↗</a>` : '',
+    ].join('');
+    $('d-stage').outerHTML = stageSelect(current.stage, 'd-stage');
+    $('d-stage').addEventListener('change', (e) => { e.target.className = 'stage s-' + e.target.value; });
+    $('d-follow').value = current.next_follow_up ? String(current.next_follow_up).slice(0, 10) : '';
+    $('d-phone').value = current.phone || '';
+    $('d-business').value = current.business || '';
+    $('d-notes').value = current.notes || '';
+    $('d-status').textContent = '';
+    const tl = $('d-timeline'); tl.innerHTML = '';
+    for (const ev of current.timeline || []) {
+      const li = document.createElement('li');
+      let text = '';
+      if (ev.kind === 'waitlist') text = `<strong>${LABEL[ev.detail] || ev.detail}</strong> on the contractors page`;
+      else if (ev.kind === 'contact') text = `<strong>Contact form</strong>${ev.company ? ' · ' + esc(ev.company) : ''}<div class="msg">${esc(ev.detail)}</div>`;
+      else if (ev.kind === 'booking') {
+        li.className = ev.status === 'cancelled' ? 'cancelled' : '';
+        text = `<strong>${ev.status === 'cancelled' ? 'Cancelled call' : ev.rescheduled_from ? 'Rescheduled call' : 'Booked a call'}</strong> for ${fmtDate(ev.start_time, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}${ev.booker_notes ? `<div class="msg">${esc(ev.booker_notes)}</div>` : ''}`;
+      }
+      li.innerHTML = `<div class="when">${fmtDate(ev.at, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</div>${text}`;
+      tl.appendChild(li);
+    }
+    if (!(current.timeline || []).length) tl.innerHTML = '<li><div class="msg">No activity recorded.</div></li>';
+    $('scrim').hidden = false; $('drawer').hidden = false;
+    $('d-notes').focus({ preventScroll: true });
+  }
+  function closeDrawer() { $('scrim').hidden = true; $('drawer').hidden = true; current = null; }
+  $('scrim').addEventListener('click', closeDrawer);
+  $('d-close').addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('drawer').hidden) closeDrawer(); });
+  $('d-save').addEventListener('click', async () => {
+    if (!current) return;
+    $('d-save').disabled = true; $('d-status').textContent = 'Saving…';
+    const updated = await savePerson(current.email, {
+      stage: $('d-stage').value,
+      next_follow_up: $('d-follow').value || null,
+      notes: $('d-notes').value.trim() || null,
+      phone: $('d-phone').value.trim() || null,
+      business: $('d-business').value.trim() || null,
+    });
+    $('d-save').disabled = false;
+    $('d-status').textContent = updated ? 'Saved ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Not saved';
+  });
+
+  // ---------- contractor leads (original) ----------
+  function renderLeads() {
+    $('t-total').textContent = data.total;
+    $('t-pre').textContent = data.preorders;
+    $('t-pre-sub').textContent = data.preorders >= 4 ? 'all 4 gone — standard price live' : `of 4 · ${4 - data.preorders} left`;
+    $('t-ask').textContent = data.asks;
+    $('t-ask-sub').textContent = data.askers === data.asks ? 'requests' : `requests from ${data.askers} people`;
+    $('t-7').textContent = data.last_7_days;
+    $('t-30').textContent = `${data.last_30_days} in the last 30 days`;
+    if (tab === 'leads') renderBars($('chart'), data.days, 'signups', 'lead', $('chartHint'));
+    renderTable();
+  }
   function renderTable() {
     const rows = data.recent.filter(r => filter === 'all' || r.intent === filter);
     const tb = $('rows'); tb.innerHTML = '';
     $('empty').hidden = rows.length > 0; $('table').hidden = rows.length === 0;
     for (const r of rows) {
-      const tr = document.createElement('tr');
+      const tr = document.createElement('tr'); tr.className = 'row';
       const when = new Date(r.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
       const tel = r.phone ? `<a href="sms:${esc(r.phone.replace(/[^\d+]/g, ''))}">${esc(r.phone)}</a>` : '—';
       tr.innerHTML = `<td style="white-space:nowrap">${when}</td><td><strong>${esc(r.name) || '—'}</strong></td><td class="email" style="white-space:nowrap">${tel}</td><td class="email"><a href="mailto:${esc(r.email)}">${esc(r.email)}</a></td><td>${esc(r.business) || '—'}</td><td><span class="badge ${r.intent}">${LABEL[r.intent] || r.intent}</span></td><td class="note">${esc(r.note) || '—'}</td>`;
+      tr.addEventListener('click', (e) => { if (e.target.closest('a')) return; openPerson(r.email); });
       tb.appendChild(tr);
     }
   }
-  const esc = (s) => s == null ? '' : String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-  document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+  document.querySelectorAll('#tab-leads .chip').forEach(c => c.addEventListener('click', () => {
     filter = c.dataset.f;
-    document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
+    document.querySelectorAll('#tab-leads .chip').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
     renderTable();
   }));
+
+  // ---------- auth / misc ----------
   $('refresh').addEventListener('click', load);
   $('logout').addEventListener('click', async () => { await fetch('/api/admin/login', { method: 'DELETE' }); showLogin(); });
   $('loginForm').addEventListener('submit', async (e) => {
@@ -237,8 +629,9 @@
     if (!r.ok) { $('loginErr').textContent = 'Wrong password.'; $('pw').select(); return; }
     $('pw').value = ''; load();
   });
-  window.addEventListener('resize', () => { if (data) renderChart(data.days); });
-  load();
+  window.addEventListener('resize', () => { if (!data) return; if (tab === 'overview') renderBars($('trafficChart'), data.traffic.days, 'visitors', 'visitor', $('trafficHint')); if (tab === 'leads') renderBars($('chart'), data.days, 'signups', 'lead', $('chartHint')); });
+  if (['#people', '#leads'].includes(location.hash)) { tab = location.hash.slice(1); }
+  load().then(() => { if (data) showTab(tab); });
 </script>
 </body>
 </html>
