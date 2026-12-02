@@ -2,7 +2,7 @@
   {
     "id": "et-1",
     "slug": "discovery-call",
-    "name": "Discovery Call",
+    "name": "BuildArk Discovery Call",
     "description": "A 30-minute intro call to explore how BuildArk can help your project.",
     "duration_minutes": 30,
     "buffer_before_minutes": 0,

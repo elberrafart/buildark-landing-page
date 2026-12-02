@@ -133,22 +133,22 @@ export default function SlotPicker({
   return (
     <div className="flex flex-col md:flex-row">
       {/* Left: Calendar */}
-      <div className="md:w-[55%] p-6 border-b md:border-b-0 md:border-r border-gray-100">
-        <div className="flex items-center justify-between mb-4">
+      <div className="md:w-[58%] p-6 md:p-8 border-b md:border-b-0 md:border-r border-gray-100">
+        <div className="flex items-center justify-between mb-5">
           <button
             onClick={() => setCurrentMonth((m) => subMonths(m, 1))}
             disabled={isBefore(endOfMonth(subMonths(currentMonth, 1)), startOfDay(new Date()))}
-            className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            className="p-2 rounded-lg hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             aria-label="Previous month"
           >
             <svg className="w-5 h-5 text-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
           </button>
-          <h2 className="font-syne font-bold text-navy">{format(currentMonth, 'MMMM yyyy')}</h2>
+          <h2 className="font-syne font-bold text-navy text-lg">{format(currentMonth, 'MMMM yyyy')}</h2>
           <button
             onClick={() => setCurrentMonth((m) => addMonths(m, 1))}
-            className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
+            className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
             aria-label="Next month"
           >
             <svg className="w-5 h-5 text-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -157,13 +157,13 @@ export default function SlotPicker({
           </button>
         </div>
 
-        <div className="grid grid-cols-7 mb-2">
+        <div className="grid grid-cols-7 mb-3">
           {DAYS.map((d) => (
-            <div key={d} className="text-center text-xs font-semibold text-muted py-1">{d}</div>
+            <div key={d} className="text-center text-[11px] font-semibold uppercase tracking-wider text-muted py-1">{d}</div>
           ))}
         </div>
 
-        <div className="grid grid-cols-7 gap-y-1">
+        <div className="grid grid-cols-7 gap-y-2">
           {paddingDays.map((_, i) => <div key={`pad-${i}`} />)}
           {monthDays.map((day) => {
             const disabled = isDateDisabled(day)
@@ -179,7 +179,7 @@ export default function SlotPicker({
                   setSlots([])
                 }}
                 className={[
-                  'w-9 h-9 mx-auto flex items-center justify-center rounded-full text-sm font-medium transition-all',
+                  'w-10 h-10 mx-auto flex items-center justify-center rounded-full text-sm font-medium transition-all',
                   !inMonth ? 'opacity-0 pointer-events-none' : '',
                   disabled ? 'text-gray-300 cursor-not-allowed' : 'cursor-pointer',
                   selected
@@ -197,7 +197,7 @@ export default function SlotPicker({
           })}
         </div>
 
-        <div className="mt-6 pt-4 border-t border-gray-100">
+        <div className="mt-8 pt-5 border-t border-gray-100">
           <label className="block text-xs font-semibold text-muted uppercase tracking-wide mb-1.5">Timezone</label>
           <select
             value={timezone}
@@ -215,7 +215,7 @@ export default function SlotPicker({
       </div>
 
       {/* Right: Time slots */}
-      <div className="md:w-[45%] p-6">
+      <div className="md:w-[42%] p-6 md:p-8">
         {!selectedDate ? (
           <div className="h-full flex flex-col items-center justify-center text-center py-8">
             <svg className="w-12 h-12 text-gray-200 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -225,7 +225,7 @@ export default function SlotPicker({
           </div>
         ) : (
           <>
-            <h3 className="font-syne font-bold text-navy mb-4">{format(selectedDate, 'EEEE, MMM d')}</h3>
+            <h3 className="font-syne font-bold text-navy text-lg mb-4">{format(selectedDate, 'EEEE, MMM d')}</h3>
             {slotsLoading ? (
               <div className="space-y-2">
                 {[...Array(6)].map((_, i) => (
@@ -238,7 +238,7 @@ export default function SlotPicker({
                 <p className="text-muted text-xs mt-1">Try selecting a different date.</p>
               </div>
             ) : (
-              <div className="space-y-2 overflow-y-auto max-h-80">
+              <div className="space-y-2 overflow-y-auto max-h-96 pr-1">
                 {slots.map((slot) => {
                   const isCurrent = currentStart ? new Date(currentStart).getTime() === new Date(slot.start).getTime() : false
                   return (
@@ -247,7 +247,7 @@ export default function SlotPicker({
                       onClick={() => onSelectSlot(slot)}
                       disabled={isCurrent}
                       className={[
-                        'w-full py-2.5 px-4 rounded-lg text-sm font-semibold border-2 transition-all text-center',
+                        'w-full py-3 px-4 rounded-lg text-sm font-semibold border-2 transition-all text-center',
                         isCurrent
                           ? 'bg-gray-50 border-gray-200 text-muted cursor-not-allowed'
                           : selectedSlot?.start === slot.start

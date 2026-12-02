@@ -5,23 +5,7 @@ import { useParams, useSearchParams } from 'next/navigation'
 import { format, parseISO } from 'date-fns'
 import { toZonedTime } from 'date-fns-tz'
 import { Booking, EventType } from '@/lib/types'
-
-function buildGoogleCalendarUrl(booking: Booking, eventType: EventType): string {
-  const startLocal = toZonedTime(parseISO(booking.start_time), booking.timezone)
-  const endLocal = toZonedTime(parseISO(booking.end_time), booking.timezone)
-
-  const fmt = (d: Date) => format(d, "yyyyMMdd'T'HHmmss")
-
-  const params = new URLSearchParams({
-    action: 'TEMPLATE',
-    text: eventType.name,
-    dates: `${fmt(startLocal)}/${fmt(endLocal)}`,
-    details: eventType.description,
-    ctz: booking.timezone,
-  })
-
-  return `https://calendar.google.com/calendar/render?${params.toString()}`
-}
+import { buildGoogleCalendarUrl } from '@/lib/calendar-links'
 
 export default function SuccessPage() {
   const params = useParams()

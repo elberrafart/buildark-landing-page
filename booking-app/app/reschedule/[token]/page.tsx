@@ -6,6 +6,7 @@ import { format, parseISO } from 'date-fns'
 import { toZonedTime } from 'date-fns-tz'
 import { Booking, EventType } from '@/lib/types'
 import SlotPicker, { TimeSlot, detectTimezone } from '@/components/SlotPicker'
+import { buildGoogleCalendarUrl } from '@/lib/calendar-links'
 
 function formatRange(start: string, end: string, tz: string): string {
   try {
@@ -170,6 +171,16 @@ export default function ReschedulePage() {
               className="flex items-center justify-center gap-2 w-full py-3 bg-teal text-white font-syne font-bold rounded-lg hover:bg-teal-dark transition-colors mb-3"
             >
               Join Zoho Meeting
+            </a>
+          )}
+          {eventType && (
+            <a
+              href={buildGoogleCalendarUrl(done, eventType)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 w-full py-3 bg-white border-2 border-gray-200 hover:border-teal text-navy font-semibold rounded-lg transition-colors mb-3"
+            >
+              Add new time to Google Calendar
             </a>
           )}
           <a href="/" className="block w-full py-3 bg-navy text-white font-syne font-bold rounded-lg hover:bg-navy/90 transition-colors">
