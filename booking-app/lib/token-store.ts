@@ -50,8 +50,10 @@ function readTokensFromEnv(): ZohoTokens | null {
   return {
     access_token,
     refresh_token,
-    // Unknown age: default to "expired" so the first use refreshes it.
-    expires_at: process.env.ZOHO_TOKEN_EXPIRES_AT ?? new Date(0).toISOString(),
+    // The access token baked into the deployment is almost certainly stale and
+    // its recorded expiry can't be trusted, so mark it expired: the first use
+    // refreshes it (once per instance) using the long-lived refresh token.
+    expires_at: new Date(0).toISOString(),
     calendar_id: process.env.ZOHO_CALENDAR_ID,
   }
 }

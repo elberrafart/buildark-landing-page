@@ -56,6 +56,29 @@ export async function refreshToken(): Promise<void> {
   await saveTokens(updated)
 }
 
+/**
+ * fetch() against a Zoho API with the current access token. If Zoho answers
+ * 401 / INVALID_OAUTHTOKEN (stale token, bogus expiry), refresh once and retry.
+ */
+async function zohoFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  const doFetch = async (token: string) =>
+    fetch(url, {
+      ...init,
+      cache: 'no-store',
+      headers: { ...(init.headers as Record<string, string> | undefined), Authorization: `Zoho-oauthtoken ${token}` },
+    })
+
+  let res = await doFetch(await getAccessToken())
+  if (res.status === 401 || (res.status === 400 && (await res.clone().text()).includes('INVALID_OAUTHTOKEN'))) {
+    console.warn('[zoho] token rejected, refreshing and retrying once')
+    await refreshToken()
+    const refreshed = await getTokens()
+    if (!refreshed) throw new Error('Failed to refresh Zoho token')
+    res = await doFetch(refreshed.access_token)
+  }
+  return res
+}
+
 // ---------------------------------------------------------------------------
 // Calendar API calls
 // ---------------------------------------------------------------------------
@@ -65,8 +88,6 @@ export async function getZohoBusyTimes(
   calendarId: string
 ): Promise<Array<{ start: string; end: string }>> {
   try {
-    const accessToken = await getAccessToken()
-
     // Zoho wants `range` as URL-encoded JSON with basic-format UTC timestamps.
     // Widen by a day on each side so events that straddle midnight in LA still count.
     const d = new Date(`${date}T00:00:00Z`)
@@ -77,13 +98,7 @@ export async function getZohoBusyTimes(
     })
     const url = `${ZOHO_API_BASE}/calendars/${calendarId}/events?range=${encodeURIComponent(range)}`
 
-    const res = await fetch(url, {
-      headers: {
-        Authorization: `Zoho-oauthtoken ${accessToken}`,
-        'Content-Type': 'application/json',
-      },
-      cache: 'no-store',
-    })
+    const res = await zohoFetch(url, { headers: { 'Content-Type': 'application/json' } })
 
     if (!res.ok) {
       console.error('[zoho] Failed to fetch busy times:', res.status, await res.text())
@@ -129,8 +144,6 @@ export async function createZohoEvent(params: {
   attendeeName?: string
   timezone: string
 }): Promise<{ eventId: string; meetLink?: string }> {
-  const accessToken = await getAccessToken()
-
   // Zoho requires format: 20260405T170000Z (no dashes or colons)
   const toZohoDate = (iso: string) =>
     iso.replace(/\.\d{3}Z$/, 'Z').replace(/-/g, '').replace(/:/g, '')
@@ -150,10 +163,10 @@ export async function createZohoEvent(params: {
   // First try with a Zoho Meeting attached (conference: zmeeting). If Zoho
   // rejects that (usually a missing ZohoMeeting scope on the OAuth grant),
   // fall back to a plain event so the booking still lands on the calendar.
-  let data = await postEvent(params.calendarId, accessToken, { ...baseEvent, conference: 'zmeeting' })
+  let data = await postEvent(params.calendarId, { ...baseEvent, conference: 'zmeeting' })
   if (!data.ok) {
     console.error('[zoho] createEvent with Zoho Meeting failed, retrying without conference:', data.text.slice(0, 300))
-    data = await postEvent(params.calendarId, accessToken, baseEvent)
+    data = await postEvent(params.calendarId, baseEvent)
     if (!data.ok) throw new Error(`Zoho createEvent failed: ${data.text}`)
   }
 
@@ -164,19 +177,15 @@ export async function createZohoEvent(params: {
 
 async function postEvent(
   calendarId: string,
-  accessToken: string,
   eventData: Record<string, unknown>
 ): Promise<{ ok: boolean; text: string; json: Record<string, any> }> {
   // Zoho Calendar API requires form-encoded body with eventdata as a JSON string
   const formBody = new URLSearchParams()
   formBody.append('eventdata', JSON.stringify(eventData))
 
-  const res = await fetch(`${ZOHO_API_BASE}/calendars/${calendarId}/events`, {
+  const res = await zohoFetch(`${ZOHO_API_BASE}/calendars/${calendarId}/events`, {
     method: 'POST',
-    headers: {
-      Authorization: `Zoho-oauthtoken ${accessToken}`,
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: formBody.toString(),
   })
   const text = await res.text()
@@ -205,13 +214,8 @@ function extractMeetLink(event: Record<string, any>): string | undefined {
 
 export async function deleteZohoEvent(calendarId: string, eventId: string): Promise<void> {
   try {
-    const accessToken = await getAccessToken()
-
     // Zoho requires the event's current etag on delete.
-    const getRes = await fetch(`${ZOHO_API_BASE}/calendars/${calendarId}/events/${eventId}`, {
-      headers: { Authorization: `Zoho-oauthtoken ${accessToken}` },
-      cache: 'no-store',
-    })
+    const getRes = await zohoFetch(`${ZOHO_API_BASE}/calendars/${calendarId}/events/${eventId}`)
     if (!getRes.ok) {
       console.error('[zoho] Could not load event before delete:', getRes.status, await getRes.text())
       return
@@ -219,12 +223,9 @@ export async function deleteZohoEvent(calendarId: string, eventId: string): Prom
     const getData = await getRes.json()
     const etag = String(getData.events?.[0]?.etag ?? '')
 
-    const res = await fetch(`${ZOHO_API_BASE}/calendars/${calendarId}/events/${eventId}`, {
+    const res = await zohoFetch(`${ZOHO_API_BASE}/calendars/${calendarId}/events/${eventId}`, {
       method: 'DELETE',
-      headers: {
-        Authorization: `Zoho-oauthtoken ${accessToken}`,
-        ...(etag ? { etag } : {}),
-      },
+      headers: etag ? { etag } : {},
     })
 
     if (!res.ok) {
@@ -236,14 +237,7 @@ export async function deleteZohoEvent(calendarId: string, eventId: string): Prom
 }
 
 export async function listCalendars(): Promise<Array<{ id: string; name: string }>> {
-  const accessToken = await getAccessToken()
-
-  const res = await fetch(`${ZOHO_API_BASE}/calendars`, {
-    headers: {
-      Authorization: `Zoho-oauthtoken ${accessToken}`,
-    },
-    cache: 'no-store',
-  })
+  const res = await zohoFetch(`${ZOHO_API_BASE}/calendars`)
 
   if (!res.ok) {
     const text = await res.text()
