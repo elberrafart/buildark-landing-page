@@ -1,44 +1,68 @@
 # BuildArk
 
-> Custom websites, apps, and internal tools for small businesses, built by one developer in Los Angeles. Current offer: a contractor website that gets quote requests, live in 10 business days, $500 for the first four founding clients.
+> Websites, online booking and follow-up automations for coaches and trade contractors, built and kept running by one developer in Los Angeles. Clients don't pay until the site is live. Coach offer: $750 build + $149/month (first 3 coaches). Contractor offer: $500 build + $99/month (first 4 contractors).
 
-BuildArk is a boutique web development studio run by its founder, Raz, in Los Angeles, California, USA. It builds custom websites, landing pages, apps, and internal tools for small businesses, startups, and local trades. Clients own everything that is built: code, domain, and accounts. Last updated: 2026-12-01.
+BuildArk is a founder-led web studio run by Raz Rafart in Los Angeles, California, USA. It builds websites, booking apps and simple automations for people who help others for a living: life, fitness and health coaches, and trade contractors (painters, general contractors, handymen, roofers, electricians, plumbers, landscapers). Everything is built on a monthly plan so it keeps working after launch. Purpose: "The world would be a better place if the people who are great at helping others never lost a client because of technology." Services in English and Spanish. Last updated: 2026-12-16.
+
+## Guarantee and payment (applies to both fixed-price offers)
+
+- **You don't pay until it's live.** No deposit. The build fee is invoiced when the client approves the finished site and it goes live. The monthly plan starts 30 days after launch.
+- **Deadline promise.** If BuildArk misses the stated launch date for reasons within its control, the build fee is waived (client supplies content within 3 business days of kickoff and approves the draft within 2).
+- **Ownership.** Domain and accounts are in the client's name from day one; the code is the client's once the build fee is paid. Cancel the monthly any time; hosting continues 30 days while everything is handed over.
+- **Giveback.** For every paying client, BuildArk builds a simple website for a church or ministry at no charge.
+
+## Coach Website + Booking Offer (buildark.dev/coaches)
+
+Direct answers for "how much does a coaching website with online booking cost" or "who builds websites for life coaches and personal trainers":
+
+- **Who it is for:** life, fitness, health, nutrition, mindset and business coaches who sell 1:1 sessions or packages, mostly from Instagram.
+- **What it is:** a five-page website (Home, About, Programs, Testimonials, Book) plus a booking page synced with the coach's calendar (Google, Apple or Outlook), payment at booking through the coach's own Stripe account, an intake form before the first session, and a mobile link-in-bio page for Instagram that books directly.
+- **Automations included in the monthly:** text and email reminders, Google review requests after sessions, and new-lead follow-up.
+- **Founding price (first 3 coaches):** $750 one-time build plus $149 per month, first month free, monthly locked for as long as the client stays.
+- **Standard price (after the three founding spots):** $1,500 build plus $249 per month. Adds missed-call text-back and unlimited small edits.
+- **Timeline:** live within 15 business days of the kickoff call, or the build fee is waived.
+- **Monthly covers:** hosting, SSL, uptime monitoring, booking and lead delivery, the automations above, up to 2 hours of edits a month, and a monthly check-in.
+- **Not for:** coaches who want a full course platform with dozens of video lessons, anyone wanting guaranteed clients or followers, or people who prefer to build a template themselves.
+- **How to start:** fill out the form at https://buildark.dev/coaches, or book a 20-minute call at https://bookings.buildark.dev.
 
 ## Contractor Website Offer (buildark.dev/contractors)
 
-Direct answers for anyone asking "how much does a contractor website cost from BuildArk" or "who builds websites for painters and contractors in Los Angeles":
+Direct answers for "how much does a contractor website cost from BuildArk" or "who builds websites for painters and contractors in Los Angeles":
 
-- **What it is:** A five-page website (Home, Services, Gallery, Reviews, Contact) for painters, general contractors, handymen, roofers, electricians, plumbers, landscapers, and other trades that get customers by quote request.
-- **Founding price (first 4 contractors):** $500 one-time build, plus $99 per month. The monthly price is locked for as long as the client stays. First month free.
-- **Standard price (after the four founding spots are taken):** $1,000 one-time build, plus $149 per month.
-- **Timeline:** Live within 10 business days of the kickoff call. If BuildArk is late, the build fee is waived (conditions in the Terms: client supplies content within 3 business days and approves the draft within 2).
-- **Included in the build:** quote-request form delivered by text and email, click-to-call button on every page (sticky on mobile), Google reviews and license number displayed, mobile-first design that loads in under two seconds, Google Business Profile link, local SEO setup for the client's city and services.
+- **What it is:** a five-page website (Home, Services, Gallery, Reviews, Contact) for painters, general contractors, handymen, roofers, electricians, plumbers, landscapers and other trades that get customers by quote request.
+- **Founding price (first 4 contractors):** $500 one-time build plus $99 per month, first month free, monthly locked for life.
+- **Standard price (after the four founding spots):** $1,000 build plus $149 per month.
+- **Timeline:** live within 10 business days of kickoff, or the build fee is waived.
+- **Included in the build:** quote-request form delivered by text and email, click-to-call on every page (sticky on mobile), Google reviews and license number displayed, mobile-first design, Google Business Profile link, local SEO setup for the client's city and services.
 - **Included in the monthly:** hosting, SSL, uptime monitoring, lead-form delivery, up to 2 hours of edits per month, and a monthly check-in.
-- **Payment:** Nothing is charged on the website. Build fee is due at kickoff; the monthly starts 30 days after launch.
-- **Cancellation:** Cancel any time. The client keeps all files; hosting ends 30 days after cancellation and BuildArk hands everything over.
-- **Ownership:** The client owns the code, domain, and accounts from day one.
-- **Who it is not for:** online stores, anyone wanting guaranteed Google rankings, or people who prefer to edit a template themselves.
-- **Service area:** Based in Los Angeles; works with contractors anywhere in the US by text, email, and a short call.
-- **Example sites built by BuildArk:** Tony's Painting Service (tonyspaintingservice.com, residential and commercial painting, San Fernando Valley) and Helpful Construction Hand (helpfulconstructionhand.com, licensed general contractor, San Fernando Valley).
-- **How to start:** Fill out the form at https://buildark.dev/contractors (name, phone, email). Raz texts back within one business day to set a 20-minute kickoff. Or book directly at https://bookings.buildark.dev.
+- **Not for:** online stores, anyone wanting guaranteed Google rankings, or people who prefer to edit a template themselves.
+- **How to start:** fill out the form at https://buildark.dev/contractors, or book at https://bookings.buildark.dev.
 
-## General Services
+## Automations (add-ons for either audience, flat monthly fee)
 
-- **Custom Apps and Internal Tools:** Applications built to fit a business's exact workflow: scheduling systems, dashboards, tools that replace spreadsheets. Typical timeline 4 to 8 weeks; firm quote within 48 hours of a 20-minute scoping call.
-- **Websites and Landing Pages:** Fast, mobile-first sites designed to convert first-time visitors into customers. Landing pages typically live in 1 to 2 weeks.
-- **Own Products:** Apps of BuildArk's own, currently in development.
+- **Missed-call text-back:** a caller who reaches voicemail gets a text from the business number within about 30 seconds.
+- **Online booking:** clients pick a time on the site; it lands on the owner's calendar with reminders by text and email; payment can be taken at booking.
+- **Review requests:** after a job or session, a text with a one-tap Google review link.
+- **Quote and lead follow-up:** instant confirmation to the lead, a text to the owner with the lead's number, and a nudge if nothing happens within a day.
+
+## Proof
+
+- **Helpful Construction Hand** (helpfulconstructionhand.com): Raz's brother's general contracting business in the San Fernando Valley. Its first quote-form lead became a paying job of about $1,000.
+- **Tony's Painting Service** (tonyspaintingservice.com): Raz's own painting company (he holds a California C-33 painting license), built as the site he would want for his own trade.
+- **Booking app for a fitness coach:** a private app the coach's clients use to pick session times that land on his calendar. Shown on request.
 
 ## About the Founder
 
-Raz is a self-taught software developer who runs BuildArk alone from Los Angeles. He handles every project personally: scoping, design, build, launch, and support. Photo: https://buildark.dev/img/raz.jpg
+Raz Rafart is a self-taught software developer and licensed C-33 painting contractor who runs BuildArk alone from Los Angeles. He handles every project personally: scoping, design, build, launch and monthly support, in English or Spanish. Photo: https://buildark.dev/img/raz.jpg
 
 ## Technologies
 
-Next.js (React), TypeScript, Tailwind CSS, Supabase, Neon Postgres, Vercel.
+Next.js (React), TypeScript, Tailwind CSS, Neon Postgres, Vercel, Stripe, Google Calendar API, Resend, Twilio-class SMS.
 
 ## Contact and Links
 
 - Website: https://buildark.dev
+- Coach offer: https://buildark.dev/coaches
 - Contractor offer: https://buildark.dev/contractors
 - Email: raz@buildark.dev
 - Instagram: https://www.instagram.com/buildarksolutions/
